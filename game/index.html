@@ -482,6 +482,24 @@
     font: inherit;
     color: var(--green-pale);
   }
+  .tier-strip {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 14px auto 0;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+  .tier-strip span {
+    padding: 3px 7px;
+    border: 1px solid rgba(51, 255, 102, 0.22);
+    border-radius: 3px;
+    background: rgba(51, 255, 102, 0.05);
+  }
+  .tier-strip b { color: var(--green-pale); font-weight: 700; }
+  .tier-strip .crit { border-color: rgba(255, 43, 208, 0.5); background: rgba(255, 43, 208, 0.08); }
+  .tier-strip .crit b { color: var(--magenta); }
   button {
     margin-top: 18px;
     padding: 12px 38px;
@@ -642,6 +660,9 @@
       <span><kbd>Q</kbd>scan</span>
       <span><kbd>Space</kbd>jump</span>
       <span><kbd>Esc</kbd>pause</span>
+    </div>
+    <div class="tier-strip">
+      <span>LOW <b>$5</b></span><span>MEDIUM <b>$15</b></span><span>HIGH <b>$40</b></span><span class="crit">CRITICAL <b>$150</b></span>
     </div>
     <button id="play-btn" type="button">Play</button>
     <div><button id="mute-title" class="ghost" type="button">Sound: on</button></div>
