@@ -80,6 +80,15 @@ export class Game {
     return this.found.reduce((sum, b) => sum + b.pay, 0);
   }
 
+  /** Remaining bugs by tier: the harness and the HUD both read this. */
+  get bugTierCounts() {
+    const counts = { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 };
+    for (const bug of this.bugs) {
+      if (!bug.found && !bug.skipped) counts[bug.tier]++;
+    }
+    return counts;
+  }
+
   get score() {
     return this.foundTotal + this.bugsFound * 25 + this.collapses * 10;
   }
@@ -184,6 +193,7 @@ export class Game {
     this.particles.spawnBounty(bug.x, bug.y, bug.z, BUG_TIERS[bug.tier].color, bug.tier === 'CRITICAL' ? 48 : 30);
     this.audio?.tier(bug.tier);
     this.hud?.showToast({ tier: bug.tier, message: 'bug found', pay: bug.pay, ms: 2400 });
+    this.hud?.flash(bug.pay);
     this.lastClaim = bug;
     if (bug.tier === 'CRITICAL') {
       this.end('win', 'critical');
@@ -403,13 +413,14 @@ export class Game {
       bugsFound: this.bugsFound,
       bugsTotal: this.bugsTotal,
       integrity: this.integrityPercent,
+      blocksSpent: this.integrityMax - this.integrity,
       scans: this.scans,
       clock: this.hud.formatTime(this.elapsed),
       inventory: this.inventory,
       selected: this.selected,
       board: {
         found: this.found.slice().sort((a, b) => BUG_ORDER.indexOf(b.tier) - BUG_ORDER.indexOf(a.tier)),
-        skipped: this.skipped,
+        skipped: this.skipped.slice().sort((a, b) => b.pay - a.pay),
         target: BOUNTY_TARGET,
       },
     });
