@@ -195,10 +195,10 @@ export class Game {
     this.hud?.showToast({ tier: bug.tier, message: 'bug found', pay: bug.pay, ms: 2400 });
     this.hud?.flash(bug.pay);
     this.lastClaim = bug;
-    if (bug.tier === 'CRITICAL') {
-      this.end('win', 'critical');
-    } else if (this.foundTotal >= BOUNTY_TARGET) {
+    if (this.foundTotal >= BOUNTY_TARGET) {
       this.end('win', 'target');
+    } else if (bug.tier === 'CRITICAL') {
+      this.end('win', 'critical');
     }
     return bug;
   }

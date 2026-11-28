@@ -70,6 +70,9 @@ const ui = {
     titleNode.textContent = copy.title;
     titleNode.className = `end-title ${win ? 'win' : 'fail'}`;
     byId('end-body').textContent = copy.body;
+    byId('end-note').textContent = win
+      ? (info.reason === 'target' ? `target ${hud.money(500)} reached · ${info.skipped ? hud.money(info.skipped) + ' skipped' : 'nothing skipped'}` : `core bug · ${info.integrity}% integrity left`)
+      : `integrity ${info.integrity}% · ${info.bugsFound}/${info.bugsTotal} bugs claimed`;
     byId('end-bounty').textContent = hud.money(info.bounty);
     byId('end-bugs').textContent = `${info.bugsFound}/${info.bugsTotal}`;
     byId('end-skipped').textContent = hud.money(info.skipped);
