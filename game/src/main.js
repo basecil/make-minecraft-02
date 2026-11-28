@@ -65,7 +65,11 @@ const ui = {
         body: `The CRITICAL went down in a rim collapse. Nothing else on this island is worth the trip.`,
       },
     }[info.reason] ?? { title: 'RUN OVER', body: 'The island is closed.' };
-    byId('end-eyebrow').textContent = win ? 'contract closed' : 'run over';
+    byId('end-eyebrow').textContent = win ? 'contract closed' : ({
+      integrity: 'run over · integrity 0',
+      void: 'run over · lost to the void',
+      'critical-skipped': 'run over · core bug skipped',
+    }[info.reason] ?? 'run over');
     const titleNode = byId('end-title');
     titleNode.textContent = copy.title;
     titleNode.className = `end-title ${win ? 'win' : 'fail'}`;
