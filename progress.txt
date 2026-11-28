@@ -101,3 +101,10 @@ Screenshots recaptured; cover now shows green-only beams, BOUNTY $135,
 contract $250, BUGS 4/12, INTEGRITY 62%, 2/3 lit scan pips.
 
 Submission is still NOT done (per instruction). Recording 01a221e5 stays sealed.
+
+Kit init was re-run at the start of this fix session from the repo and printed
+`makefun anchor 6cd843e2ec7969cd3f8404011a36a700867106fa round 34353092`, which
+matches .makefun/freshness.json (round 34353092) and the beacon root commit.
+Kit check: 5 passed, 0 failed, 19 skipped, 3 checked at submission (only the
+submission-time wallet-link / source-bundle gates remain, out of scope here).
+main.ts run twice: byte-identical dossier.json (same sha256), 302 ms and 324 ms.
