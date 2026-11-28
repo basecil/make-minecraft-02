@@ -33,15 +33,15 @@ Feature log (one commit per feature, basecil identity):
 24  core-depth telemetry / deep CRITICAL placement
 25  scan-live + skipped/found economy readouts
 26  skipped bounty beside found total
-27  restart announces its new seed; new bug map every run
+27  restart says NEW CONTRACT (no seed shown); new bug map every run
 28  all three fail states reachable and named on the end card
 29  authored main.ts; deterministic dossier (2 runs byte-identical, <1s each)
 30  README badges, GitHub About (homepage + makefun topic), kit check
 
 Verification: 35 real-browser checks (headless Chromium/SwiftShader via CDP) in
 make-minecraft-02-tools/verify/check.mjs, all passing; 4 screenshots captured
-from staged scenes and inspected by eye (cover shows the magenta CRITICAL scan
-column, BOUNTY $135, BUGS 4/12, INTEGRITY 62%).
+from staged scenes and inspected by eye (cover shows green-only scan beams,
+BOUNTY $135, BUGS 4/12, INTEGRITY 62%).
 
 Toast copy fix: claim toast now reads "<TIER> BUG FOUND +$N" (no duplicated
 BUG) and the skip toast reads "<TIER> BUG SKIPPED · -$N" (no confusing trailing
@@ -85,8 +85,7 @@ the real Game class, renderer/hud/audio null, drives real mineBlock):
   scan-guided greedy dig     30/30 cross, 29/30 win (24 critical, 5 target),
                              average 50% integrity on wins
   shaft tunnel benchmark     30/30 win, average 94% integrity (free shaft
-                             descent + a core-directed tunnel; a blind tunnel
-                             without the perfect lead only finds it 8/30)
+                             descent + a core-directed tunnel)
   blind greedy surface mine  30/30 critical-skipped at collapses 7-9
   $250 target                winnable by real-cost play (5/30 scan runs close
                              the contract on the target before the core)
@@ -108,3 +107,29 @@ matches .makefun/freshness.json (round 34353092) and the beacon root commit.
 Kit check: 5 passed, 0 failed, 19 skipped, 3 checked at submission (only the
 submission-time wallet-link / source-bundle gates remain, out of scope here).
 main.ts run twice: byte-identical dossier.json (same sha256), 302 ms and 324 ms.
+
+R2 fix session 2 — seed oracle closed (hard blocker from the post-fix review):
+the HUD showed the run seed and the island is fully deterministic on it, so a
+public repo reader could compute the CRITICAL column offline and win in ~11
+mines at ~89% integrity. The DISPLAY is gone; the seed logic is untouched.
+- hud.js: dropped the seedTag node, the cached seed field and the seed render
+  block.
+- game.js: syncHud() no longer passes seed to hud.render() (this.seed still
+  drives generation and restart).
+- main.js: restart() toast reads `NEW CONTRACT` with no seed number; ?seed=
+  parsing stays for staging only (not the leak).
+- index.html: removed the #seed-tag element and its CSS rule.
+- progress.txt: removed the unsupported "blind tunnel only finds it 8/30"
+  clause; no such tunnel policy exists in the sim.
+
+Verify after the fix: sim-30seed.mjs unchanged — straight 30/30 win at 89.4%
+avg integrity, scan-guided 29/30 wins at 50.2%, shaft tunnel 30/30 at 94.1%,
+blind greedy 0/30 (critical-skipped 30/30). check.mjs: 35/35 pass (no check
+asserted seed display, so none was edited). Grep for seedTag / #seed-tag / SEED
+in game/ returns zero display hits; remaining `seed` refs are generation,
+?seed= staging, shots.js and the sim. All 4 screenshots recaptured at
+1280x720 (135.8 / 125.6 / 89.0 / 134.7 KiB) and inspected: no seed text,
+cover is green-only beams with BOUNTY / contract $250 / BUGS / INTEGRITY /
+SCANS. Kit check: 5 passed, 0 failed, 19 skipped, 3 at submission. main.ts run
+twice: byte-identical dossier.json, 588 ms and 559 ms.
+Still NOT submitted.

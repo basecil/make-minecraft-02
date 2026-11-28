@@ -194,6 +194,16 @@
   ]
  },
  {
+  "category": "edge-vs-r1",
+  "description": "Seed oracle closed: the run seed still drives the island and bug map, but no seed value ever reaches the screen, so the CRITICAL column cannot be computed from the public HUD.",
+  "passes": true,
+  "steps": [
+   "No seed value is rendered in the HUD, the restart toast or any other on-screen text (no seedTag node, no #seed-tag element, no SEED string in a display path)",
+   "Restart still draws a fresh island seed and bug map internally and its toast reads NEW CONTRACT with no number",
+   "?seed=N remains available only for staged screenshots and the headless simulation"
+  ]
+ },
+ {
   "category": "flow",
   "description": "Title screen: BOUNTY HUNT name, official make.fun logo, one-line twist explanation, short controls summary and a Play button.",
   "passes": true,
