@@ -276,7 +276,7 @@ function addBug(island, cell) {
 
 /**
  * Peel the current outermost band off the island, one whole column at a time.
- * Returns the removed blocks (for the falling animation) and the untouched bugs
+ * Returns the removed blocks (for the dislodged-block animation) and the untouched bugs
  * that were in those columns (the game records them as skipped). A wide enough
  * band can take the core column, which is exactly how a CRITICAL can be lost.
  */

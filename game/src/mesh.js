@@ -112,8 +112,8 @@ export function buildCubeMesh(cubes) {
   return { vertices: new Float32Array(out), cubes: cubes.length };
 }
 
-export function cubeMeshFor(falling) {
-  return buildCubeMesh(falling.map((f) => ({
+export function cubeMeshFor(debris) {
+  return buildCubeMesh(debris.map((f) => ({
     x: f.x + f.dx,
     y: f.y + f.dy,
     z: f.z + f.dz,

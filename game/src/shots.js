@@ -103,7 +103,7 @@ export function stageShot(game, ui, hud, scene, seed) {
     const bug = isl.bugList
       .filter((b) => b.tier === 'MEDIUM')
       .sort((a, b) => a.depth - b.depth)[0];
-    // A real dig: a 3x3 shaft down to the suspect block, open to the sky.
+    // A real dig: a 3x3 shaft down to the suspect block, open to the void.
     for (let dy = 1; dy <= 4; dy++) {
       for (let dz = -1; dz <= 1; dz++) {
         for (let dx = -1; dx <= 1; dx++) isl.mine(bug.x + dx, bug.y + dy, bug.z + dz);
@@ -165,7 +165,7 @@ export function stageShot(game, ui, hud, scene, seed) {
     game.shake = 0.55;
     game.elapsed = 204;
     // Float a handful of real removed cubes out over the void, so the collapse
-    // is visible in the still as falling blocks rather than a missing band.
+    // is visible in the still as dislodged blocks rather than a missing band.
     const pool = game.debris.slice(0, 14);
     for (const f of pool) {
       const fx = f.x - cx;
