@@ -45,7 +45,7 @@ export class Game {
     this.bounty = 0;
     this.collapses = 0;
     this.collapsedThresholds = new Set();
-    this.falling = [];
+    this.debris = [];
     this.shake = 0;
     this.elapsed = 0;
     this.endInfo = null;
@@ -139,6 +139,7 @@ export class Game {
       bugsFound: this.bugsFound,
       bugsTotal: this.bugsTotal,
       skipped: this.skippedTotal,
+      skippedBugs: this.skipped.length,
       integrity: this.integrityPercent,
       elapsed: this.elapsed,
       collapses: this.collapses,
@@ -255,7 +256,7 @@ export class Game {
     this.lastCollapse = { threshold, ...result };
     if (result.removed.length > 0) {
       this.audio?.collapse();
-      this.spawnFalling(result.removed);
+      this.spawnDebris(result.removed);
       this.shake = 1;
       this.remesh();
       const lost = result.bugs.filter((b) => !b.found && !b.skipped);
@@ -269,12 +270,12 @@ export class Game {
     return result;
   }
 
-  spawnFalling(removed, limit = 84) {
+  spawnDebris(removed, limit = 84) {
     const step = Math.max(1, Math.ceil(removed.length / limit));
     for (let i = 0; i < removed.length; i += step) {
       const b = removed[i];
       const jitter = (n) => (((b.x * 73 + b.y * 131 + b.z * 17 + n) % 11) / 11 - 0.5);
-      this.falling.push({
+      this.debris.push({
         x: b.x, y: b.y, z: b.z, id: b.id,
         dx: 0, dy: 0, dz: 0,
         vx: jitter(1) * 1.7,
@@ -287,20 +288,20 @@ export class Game {
     }
   }
 
-  updateFalling(dt) {
-    if (this.falling.length === 0) return;
+  updateDebris(dt) {
+    if (this.debris.length === 0) return;
     let write = 0;
-    for (const f of this.falling) {
+    for (const f of this.debris) {
       f.vy -= 14 * dt;
       f.dx += f.vx * dt;
       f.dy += f.vy * dt;
       f.dz += f.vz * dt;
       f.life -= dt;
       f.size = Math.max(0.2, f.life / f.ttl);
-      if (f.life > 0 && f.y + f.dy > -20) this.falling[write++] = f;
+      if (f.life > 0 && f.y + f.dy > -20) this.debris[write++] = f;
       else this.particles.spawnDust(f.x + f.dx, f.y + f.dy, f.z + f.dz, 1);
     }
-    this.falling.length = write;
+    this.debris.length = write;
   }
 
   /** Spend one scan charge on the columns around the player. Information, not
@@ -414,7 +415,7 @@ export class Game {
     this.elapsed += dt;
     this.player.update(dt, this.island, { forward: 0, strafe: 0, jump: false, ...cmd });
     this.particles.update(dt);
-    this.updateFalling(dt);
+    this.updateDebris(dt);
     this.shake = Math.max(0, this.shake - dt * 1.6);
     if (this.scan && this.elapsed > this.scan.until) this.scan = null;
     this.aim();
@@ -461,10 +462,10 @@ export class Game {
     r.setCamera(eye, yaw, pitch);
     r.frame(time);
     r.clear();
-    r.drawSky();
+    r.drawVoid();
     r.drawWorld();
-    if (this.falling.length > 0) {
-      r.setGhostMesh(cubeMeshFor(this.falling));
+    if (this.debris.length > 0) {
+      r.setGhostMesh(cubeMeshFor(this.debris));
       r.drawGhost();
       this.ghostWasDrawn = true;
     } else if (this.ghostWasDrawn) {

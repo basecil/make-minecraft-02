@@ -8,7 +8,7 @@
 
 import { multiply, perspective, viewMatrix } from './math.js';
 
-const SKY_VS = `#version 300 es
+const VOID_VS = `#version 300 es
 out vec2 vUv;
 void main() {
   vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
@@ -16,7 +16,7 @@ void main() {
   gl_Position = vec4(vUv, 0.999, 1.0);
 }`;
 
-const SKY_FS = `#version 300 es
+const VOID_FS = `#version 300 es
 precision highp float;
 in vec2 vUv;
 out vec4 outColor;
@@ -212,12 +212,12 @@ export function createRenderer(canvas) {
   });
   if (!gl) throw new Error('WebGL2 is not available in this browser');
 
-  const sky = program(gl, SKY_VS, SKY_FS);
+  const voidPass = program(gl, VOID_VS, VOID_FS);
   const voxel = program(gl, VOXEL_VS, VOXEL_FS);
   const line = program(gl, LINE_VS, LINE_FS);
   const point = program(gl, POINT_VS, POINT_FS);
 
-  const skyVao = gl.createVertexArray();
+  const voidVao = gl.createVertexArray();
 
   const meshVao = gl.createVertexArray();
   const meshBuffer = gl.createBuffer();
@@ -302,7 +302,7 @@ export function createRenderer(canvas) {
     keyDir: [0.42, 0.82, 0.38],
     time: 0,
     scan: 0,
-    skyTop: [0.006, 0.012, 0.008],
+    topColor: [0.006, 0.012, 0.008],
     horizon: [0.02, 0.07, 0.038],
     bottom: [0.004, 0.008, 0.006],
     glow: [0.05, 0.34, 0.12],
@@ -347,14 +347,14 @@ export function createRenderer(canvas) {
     multiply(viewProj, proj, view);
   }
 
-  function drawSky() {
+  function drawVoid() {
     gl.disable(gl.DEPTH_TEST);
     gl.depthMask(false);
     gl.disable(gl.CULL_FACE);
-    gl.useProgram(sky.prog);
-    gl.bindVertexArray(skyVao);
-    const u = sky.uniforms;
-    gl.uniform3fv(u.uTop, state.skyTop);
+    gl.useProgram(voidPass.prog);
+    gl.bindVertexArray(voidVao);
+    const u = voidPass.uniforms;
+    gl.uniform3fv(u.uTop, state.topColor);
     gl.uniform3fv(u.uHorizon, state.horizon);
     gl.uniform3fv(u.uBottom, state.bottom);
     gl.uniform3fv(u.uGlow, state.glow);
@@ -500,7 +500,7 @@ export function createRenderer(canvas) {
   }
 
   return {
-    gl, state, resize, setCamera, setMesh, frame, drawSky, drawWorld, drawHighlight,
+    gl, state, resize, setCamera, setMesh, frame, drawVoid, drawWorld, drawHighlight,
     drawParticles, setGhostMesh, drawGhost, drawGlow, project, clear,
   };
 }
