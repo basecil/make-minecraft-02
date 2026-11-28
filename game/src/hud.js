@@ -42,6 +42,8 @@ export function createHud() {
     toastTier: byId('toast').querySelector('.tier'),
     toastMsg: byId('toast').querySelector('.msg'),
     toastPay: byId('toast').querySelector('.pay'),
+    claimFlash: byId('claim-flash'),
+    integritySub: byId('integrity-sub'),
   };
 
   const pips = [];
@@ -74,7 +76,7 @@ export function createHud() {
 
   const last = {
     bounty: -1, target: -1, bugs: -1, total: -1, integrity: -1, scans: -1,
-    score: -1, clock: '', found: '', skipped: '',
+    score: -1, clock: '', found: '', skipped: '', spent: -1, claim: -1,
   };
   let toastTimer = 0;
 
@@ -145,10 +147,15 @@ export function createHud() {
         nodes.integrityFill.classList.toggle('low', state.integrity <= 40 && state.integrity > 18);
         nodes.integrityFill.classList.toggle('crit', state.integrity <= 18);
       }
+      if (state.blocksSpent !== undefined && state.blocksSpent !== last.spent) {
+        last.spent = state.blocksSpent;
+        nodes.integritySub.textContent = `${state.blocksSpent} block${state.blocksSpent === 1 ? '' : 's'} spent`;
+      }
       if (state.scans !== undefined && state.scans !== last.scans) {
         last.scans = state.scans;
         nodes.scans.textContent = String(state.scans);
-        pips.forEach((pip, i) => pip.classList.toggle('spent', i < state.scans));
+        // A pip is lit while its charge is still available; spent once used.
+        pips.forEach((pip, i) => pip.classList.toggle('spent', i >= state.scans));
         nodes.scanBtn.disabled = state.scans <= 0;
         nodes.scanBtn.textContent = state.scans > 0 ? 'Q · scan' : 'no scans';
       }
@@ -206,6 +213,16 @@ export function createHud() {
     },
     toast(text, ms = 1700) {
       this.showToast({ message: text, ms });
+    },
+    /** A big, short-lived +$N over the crosshair when a bug pays out. */
+    flash(pay) {
+      if (pay === this.lastFlash) return;
+      this.lastFlash = pay;
+      const node = nodes.claimFlash;
+      node.textContent = `+$${pay}`;
+      node.classList.remove('pop');
+      void node.offsetWidth;
+      node.classList.add('pop');
     },
     hideToast() {
       nodes.toast.classList.remove('show');
