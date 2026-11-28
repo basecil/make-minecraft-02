@@ -439,7 +439,6 @@ export class Game {
       scans: this.scans,
       scanActive: Boolean(this.scan),
       skippedTotal: this.skippedTotal,
-      seed: this.seed,
       clock: this.hud.formatTime(this.elapsed),
       inventory: this.inventory,
       selected: this.selected,

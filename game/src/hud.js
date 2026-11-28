@@ -48,7 +48,6 @@ export function createHud() {
     integritySub: byId('integrity-sub'),
     bountySkipped: byId('bounty-skipped').querySelector('b'),
     scanLive: byId('scan-live'),
-    seedTag: byId('seed-tag'),
   };
 
   const pips = [];
@@ -82,7 +81,7 @@ export function createHud() {
   const last = {
     bounty: -1, target: -1, bugs: -1, total: -1, integrity: -1, scans: -1,
     score: -1, clock: '', found: '', skipped: '', spent: -1, claim: -1,
-    skippedTotal: -1, scanActive: null, seed: -1,
+    skippedTotal: -1, scanActive: null,
   };
   let toastTimer = 0;
 
@@ -162,10 +161,6 @@ export function createHud() {
       if (state.scanActive !== undefined && state.scanActive !== last.scanActive) {
         last.scanActive = state.scanActive;
         nodes.scanLive.hidden = !state.scanActive;
-      }
-      if (state.seed !== undefined && state.seed !== last.seed) {
-        last.seed = state.seed;
-        nodes.seedTag.textContent = `seed ${state.seed}`;
       }
       if (state.blocksSpent !== undefined && state.blocksSpent !== last.spent) {
         last.spent = state.blocksSpent;
