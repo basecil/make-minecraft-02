@@ -35,6 +35,7 @@ export function createHud() {
     boardFound: byId('board-found'),
     boardSkippedWrap: byId('board-skipped-wrap'),
     boardSkipped: byId('board-skipped'),
+    boardSkippedCount: byId('board-skipped-count'),
     boardFoundTotal: byId('board-found-total'),
     boardSkippedTotal: byId('board-skipped-total'),
     inventory: byId('inventory'),
@@ -141,6 +142,7 @@ export function createHud() {
       if (state.integrity !== undefined && state.integrity !== last.integrity) {
         last.integrity = state.integrity;
         nodes.integrity.textContent = String(state.integrity);
+        nodes.integrityPanel.setAttribute('aria-label', `island integrity ${state.integrity} percent`);
         nodes.integrityFill.style.width = `${state.integrity}%`;
         nodes.integrityPanel.classList.toggle('warning', state.integrity <= 40 && state.integrity > 18);
         nodes.integrityPanel.classList.toggle('critical', state.integrity <= 18);
@@ -153,7 +155,7 @@ export function createHud() {
       }
       if (state.scans !== undefined && state.scans !== last.scans) {
         last.scans = state.scans;
-        nodes.scans.textContent = String(state.scans);
+        nodes.scans.textContent = `${state.scans}/${SCAN_CHARGES}`;
         // A pip is lit while its charge is still available; spent once used.
         pips.forEach((pip, i) => pip.classList.toggle('spent', i >= state.scans));
         nodes.scanBtn.disabled = state.scans <= 0;
@@ -176,6 +178,7 @@ export function createHud() {
         if (skipKey !== last.skipped) {
           last.skipped = skipKey;
           nodes.boardSkipped.replaceChildren(...skipped.map((b) => bugRow(b, true)));
+          nodes.boardSkippedCount.textContent = String(skipped.length);
           nodes.boardSkippedWrap.classList.toggle('show', skipped.length > 0);
           nodes.boardEmpty.hidden = found.length > 0 || skipped.length > 0;
         }

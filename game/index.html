@@ -260,6 +260,15 @@
     text-decoration-color: rgba(255, 90, 99, 0.6);
   }
   .bug-row.skipped .tier, .bug-row.skipped .pay { color: var(--red); }
+  #board-skipped-count {
+    display: inline-block;
+    min-width: 14px;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: rgba(255, 90, 99, 0.22);
+    color: var(--red);
+    text-align: center;
+  }
   #board-skipped-wrap { display: none; }
   #board-skipped-wrap.show { display: block; }
   #board-foot {
@@ -592,7 +601,7 @@
       <div id="board-found"></div>
     </div>
     <div class="board-group" id="board-skipped-wrap">
-      <div class="board-group-title">skipped · lost to collapse</div>
+      <div class="board-group-title">skipped · lost to collapse <span id="board-skipped-count">0</span></div>
       <div id="board-skipped"></div>
     </div>
     <div id="board-foot">
