@@ -22,7 +22,7 @@
  },
  {
   "category": "render",
-  "description": "Custom WebGL voxel renderer bootstrap: canvas, perspective camera, resize handling, clear/background pass (dark terminal sky).",
+  "description": "Custom WebGL voxel renderer bootstrap: canvas, perspective camera, resize handling, clear/background pass (dark terminal void).",
   "passes": true,
   "steps": [
    "game/src/renderer.js creates a WebGL context and a depth-tested perspective camera",
@@ -55,12 +55,12 @@
  },
  {
   "category": "player",
-  "description": "Player controller + input map: WASD, mouse look with pointer lock, gravity, Space jump, AABB collision; Esc pauses, Q scans, M mutes, F places, nothing dead-ends.",
+  "description": "Player controller + input map: WASD, mouse look with pointer lock, a constant downward pull, Space jump, AABB collision; Esc pauses, Q scans, M mutes, F places, nothing dead-ends.",
   "passes": true,
   "steps": [
    "WASD moves relative to look direction and Space jumps",
    "Mouse look rotates the camera under pointer lock",
-   "Player stands on blocks, cannot walk through them, and falls under gravity off the edge",
+   "Player stands on blocks, cannot walk through them, and drops away after stepping off the edge",
    "Esc pauses and releases the mouse; clicking resumes",
    "Q spends a scan charge during play",
    "Digit keys / wheel select the block kind to place; F places"
@@ -160,12 +160,12 @@
   "steps": [
    "Hunter board lists every found bug with tier, depth and $",
    "Hunter board lists every skipped bug in red",
-   "Board shows the bounty target (e.g. $500) and progress toward it"
+   "Board shows the bounty target ($250) and progress toward it"
   ]
  },
  {
   "category": "goal",
-  "description": "Win condition: finding the CRITICAL bug in the core, or reaching the bounty target ($500), ends the run in a win.",
+  "description": "Win condition: finding the CRITICAL bug in the core, or reaching the bounty target ($250), ends the run in a win.",
   "passes": true,
   "steps": [
    "Mining the CRITICAL bug ends the run with a win screen showing bounty, bugs and time",
@@ -175,11 +175,11 @@
  },
  {
   "category": "fail",
-  "description": "Fail states: integrity 0 (island gone), falling into the void, or the CRITICAL bug getting skipped.",
+  "description": "Fail states: integrity 0 (island gone), stepping into the void, or the CRITICAL bug getting skipped.",
   "passes": true,
   "steps": [
    "Integrity reaching 0 ends the run with a fail screen",
-   "Falling below the island ends the run with a fail screen",
+   "Dropping below the island ends the run with a fail screen",
    "The CRITICAL bug being skipped by a collapse ends the run with a fail screen naming it"
   ]
  },
@@ -217,12 +217,12 @@
  },
  {
   "category": "art",
-  "description": "Chosen art direction: dark terminal palette (near-black sky, phosphor-green blocks, amber warnings, magenta CRITICAL), glowing scan highlights.",
+  "description": "Chosen art direction: dark terminal palette (near-black void, phosphor-green blocks, amber warnings, magenta CRITICAL), glowing scan highlights.",
   "passes": true,
   "steps": [
-   "Sky, fog and block colors read as terminal/code, not dusk/sky",
+   "Void, fog and block colors read as terminal/code, not a dusk horizon",
    "CRITICAL bug glow and scan highlights are magenta/green and legible at a glance",
-   "Screenshots inspected by eye: palette is distinct from DWINDLE and from sky-blue gravity entries"
+   "Screenshots inspected by eye: palette is distinct from DWINDLE and from blue-daylight floaty entries"
   ]
  },
  {
@@ -242,7 +242,7 @@
   "steps": [
    "?shot=title stages the title screen with logo",
    "?shot=play stages a real mine + bug find with HUD and hunter board",
-   "?shot=scan stages a scan reveal (highlighted columns incl. magenta CRITICAL)",
+   "?shot=scan stages a scan reveal (highlighted columns, all green beams, no magenta column)",
    "?shot=collapse stages a rim collapse with a skipped bug on the board",
    "4 screenshots exist, first by name is the cover, each <=256 KiB, long side <=1280, short side >=480",
    "Cover shows the twist (scan + bounty HUD) readable at a glance when shrunk",
@@ -292,7 +292,7 @@
  },
  {
   "category": "edge-vs-r1",
-  "description": "R2 beats DWINDLE on fail states that can actually happen: integrity 0, void fall, and CRITICAL skipped are all reachable in normal play.",
+  "description": "R2 beats DWINDLE on fail states that can actually happen: integrity 0, a void drop, and CRITICAL skipped are all reachable in normal play.",
   "passes": true,
   "steps": [
    "Greedy blind digging reaches integrity 0 before the CRITICAL bug in a test run",
