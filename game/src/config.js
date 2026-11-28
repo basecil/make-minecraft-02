@@ -21,24 +21,24 @@ export const BUG = 6;
 export const BLOCKS = [
   { id: AIR, key: 'air', name: 'Empty', color: '#000000', emissive: 0, solid: false },
   {
-    id: DOCS, key: 'docs', name: 'Docs', color: '#a9f0b8',
-    top: '#c6ffcf', side: '#9ce8ad', bottom: '#7fcc90', emissive: 0.02, solid: true,
+    id: DOCS, key: 'docs', name: 'Docs', color: '#7fd396',
+    top: '#97e6ab', side: '#74c78a', bottom: '#5aa872', emissive: 0.02, solid: true,
   },
   {
-    id: SOURCE, key: 'source', name: 'Source', color: '#33ff66',
-    top: '#5cff82', side: '#2ee85c', bottom: '#1fbf49', emissive: 0.04, solid: true,
+    id: SOURCE, key: 'source', name: 'Source', color: '#2ee05e',
+    top: '#4bff77', side: '#28cc55', bottom: '#1fa845', emissive: 0.04, solid: true,
   },
   {
-    id: TEST, key: 'test', name: 'Test', color: '#19c96b',
-    top: '#2ee07d', side: '#17b461', bottom: '#118f4d', emissive: 0.03, solid: true,
+    id: TEST, key: 'test', name: 'Test', color: '#14a85a',
+    top: '#1fc46b', side: '#129a52', bottom: '#0d7c42', emissive: 0.03, solid: true,
   },
   {
-    id: CONFIG, key: 'config', name: 'Config', color: '#c8d96a',
-    top: '#e0ee84', side: '#b8cb5c', bottom: '#97a948', emissive: 0.02, solid: true,
+    id: CONFIG, key: 'config', name: 'Config', color: '#b6c95f',
+    top: '#cfe080', side: '#a4b951', bottom: '#879a41', emissive: 0.02, solid: true,
   },
   {
-    id: CORE, key: 'core', name: 'Core', color: '#0f6b46',
-    top: '#168a58', side: '#0d5c3c', bottom: '#09472e', emissive: 0.05, solid: true,
+    id: CORE, key: 'core', name: 'Core', color: '#0c5e3d',
+    top: '#127a4e', side: '#0a5034', bottom: '#073d27', emissive: 0.05, solid: true,
   },
   {
     // A quarantined bug: solid in the mesh, never solid to the player's ray, so

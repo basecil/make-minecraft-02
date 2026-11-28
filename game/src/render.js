@@ -88,7 +88,7 @@ void main() {
   vec3 n = normalize(vNormal);
   float key = max(dot(n, normalize(uKeyDir)), 0.0);
   float up = max(n.y, 0.0);
-  vec3 light = uFillColor * (0.42 + 0.30 * up) + uKeyColor * key * 0.92;
+  vec3 light = uFillColor * (0.34 + 0.26 * up) + uKeyColor * key * 0.85;
   vec3 color = vColor * light;
 
   // Coarse terminal grain: large faces get a quiet dither, not plastic.
@@ -306,8 +306,8 @@ export function createRenderer(canvas) {
     horizon: [0.02, 0.07, 0.038],
     bottom: [0.004, 0.008, 0.006],
     glow: [0.05, 0.34, 0.12],
-    keyColor: [0.78, 1.0, 0.86],
-    fillColor: [0.20, 0.46, 0.30],
+    keyColor: [0.62, 0.92, 0.7],
+    fillColor: [0.13, 0.32, 0.2],
     fogColor: [0.012, 0.035, 0.02],
     drawn: { highlight: 0, particles: 0, glow: 0, ghost: 0, beams: 0 },
   };
