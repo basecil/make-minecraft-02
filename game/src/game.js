@@ -111,8 +111,11 @@ export class Game {
   }
 
   restart() {
-    // A restart is a new contract: new seed, new island, new bug map.
-    const next = (Math.imul(this.seed, 1664525) + 1013904223 + (Date.now() & 0xffff)) >>> 0;
+    // A restart is a new contract: a fresh seed, island and bug map. The next
+    // seed is mixed from the current one so restarts walk a long, distinct
+    // chain rather than reusing an island.
+    let next = (Math.imul(this.seed ^ 0x9e3779b1, 1664525) + 1013904223) >>> 0;
+    if (next === this.seed) next = (next + 1) >>> 0;
     this.newRun(next, 'play');
     return this.seed;
   }
