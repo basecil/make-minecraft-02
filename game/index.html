@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOUNTY HUNT — a voxel bug-bounty run</title>
+<link rel="icon" type="image/svg+xml" href="./assets/makefun-logo.svg">
+<style>
+  :root {
+    --void: #040906;
+    --ink: #071009;
+    --panel: rgba(6, 16, 10, 0.82);
+    --panel-soft: rgba(7, 18, 11, 0.62);
+    --line: rgba(51, 255, 102, 0.22);
+    --green: #33ff66;
+    --green-dim: #1fae4b;
+    --green-pale: #b6f7c6;
+    --amber: #ffd166;
+    --magenta: #ff2bd0;
+    --red: #ff5a63;
+    --text: #c9f7d4;
+    --muted: rgba(201, 247, 212, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--void);
+    color: var(--text);
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #game {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  /* A glass layer over the whole screen: scanlines + vignette. */
+  #glass {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    background:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 3px),
+      radial-gradient(120% 90% at 50% 46%, transparent 50%, rgba(0, 0, 0, 0.5) 100%);
+  }
+
+  /* ------------------------------------------------------------------ HUD */
+  #hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 180ms ease;
+    z-index: 4;
+  }
+  #hud.live { opacity: 1; }
+
+  #bounty-panel {
+    position: absolute;
+    top: 16px;
+    left: 18px;
+    width: 306px;
+    padding: 12px 14px 13px;
+    border-radius: 10px;
+    background: linear-gradient(160deg, var(--panel), rgba(4, 11, 7, 0.72));
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(51, 255, 102, 0.05);
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 9px;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel-head img { width: 18px; height: 18px; border-radius: 4px; display: block; }
+  #bounty-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 3px;
+  }
+  #bounty-value {
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    color: var(--green);
+    text-shadow: 0 0 26px rgba(51, 255, 102, 0.42);
+    font-variant-numeric: tabular-nums;
+  }
+  #bounty-target {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.5;
+  }
+  #bounty-target b { color: var(--amber); font-weight: 700; }
+  .bar {
+    position: relative;
+    height: 5px;
+    margin-top: 8px;
+    border-radius: 3px;
+    background: rgba(182, 247, 198, 0.12);
+    overflow: hidden;
+  }
+  .bar > i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--green-dim), var(--green));
+    transition: width 240ms ease;
+  }
+  #bounty-progress { background: linear-gradient(90deg, #1d8f46, var(--green), #a6ffbe); }
+
+  #stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    margin-top: 10px;
+  }
+  .stat-k {
+    font-size: 8.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .stat-v {
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--green-pale);
+  }
+  .stat-v small { font-size: 10px; color: var(--muted); font-weight: 500; }
+  #integrity-panel.warning .stat-v { color: var(--amber); }
+  #integrity-panel.critical .stat-v { color: var(--red); text-shadow: 0 0 16px rgba(255, 90, 99, 0.55); }
+  #integrity-fill.low { background: linear-gradient(90deg, #b23a2b, var(--amber)); }
+  #integrity-fill.crit { background: linear-gradient(90deg, #8f1f24, var(--red)); }
+
+  #scan-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed rgba(51, 255, 102, 0.18);
+  }
+  #scan-pips { display: flex; gap: 4px; }
+  .pip {
+    width: 14px;
+    height: 7px;
+    border-radius: 2px;
+    border: 1px solid rgba(51, 255, 102, 0.45);
+    background: rgba(51, 255, 102, 0.1);
+  }
+  .pip.spent { background: var(--green); box-shadow: 0 0 10px rgba(51, 255, 102, 0.6); }
+  #scan-btn {
+    pointer-events: auto;
+    border: 1px solid rgba(51, 255, 102, 0.4);
+    background: rgba(51, 255, 102, 0.1);
+    color: var(--green);
+    font: inherit;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 5px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  #scan-btn:hover { background: rgba(51, 255, 102, 0.2); }
+  #scan-btn:disabled { opacity: 0.35; cursor: default; }
+
+  /* --------------------------------------------------------- hunter board */
+  #hunter-board {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    width: 288px;
+    max-height: 430px;
+    display: flex;
+    flex-direction: column;
+    padding: 11px 12px 10px;
+    border-radius: 10px;
+    background: linear-gradient(200deg, var(--panel), rgba(4, 11, 7, 0.7));
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    font-size: 10px;
+  }
+  #board-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 7px;
+    border-bottom: 1px solid rgba(51, 255, 102, 0.16);
+  }
+  #board-progress { color: var(--green); }
+  #board-empty {
+    padding: 12px 2px 6px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .board-group { margin-top: 8px; }
+  .board-group-title {
+    font-size: 8.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  #board-found, #board-skipped { display: flex; flex-direction: column; gap: 3px; }
+  .bug-row {
+    display: grid;
+    grid-template-columns: 62px 1fr auto;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 5px;
+    border-radius: 4px;
+    background: rgba(51, 255, 102, 0.06);
+    border-left: 2px solid var(--green-dim);
+  }
+  .bug-row .tier {
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .bug-row .depth { color: var(--muted); font-size: 9px; }
+  .bug-row .pay { color: var(--green-pale); font-weight: 700; }
+  .bug-row.tier-medium { border-left-color: var(--amber); }
+  .bug-row.tier-medium .tier { color: var(--amber); }
+  .bug-row.tier-high { border-left-color: #ff9f43; }
+  .bug-row.tier-high .tier { color: #ff9f43; }
+  .bug-row.tier-critical { border-left-color: var(--magenta); background: rgba(255, 43, 208, 0.09); }
+  .bug-row.tier-critical .tier { color: var(--magenta); }
+  .bug-row.skipped {
+    background: rgba(255, 90, 99, 0.09);
+    border-left-color: var(--red);
+    text-decoration: line-through;
+    text-decoration-color: rgba(255, 90, 99, 0.6);
+  }
+  .bug-row.skipped .tier, .bug-row.skipped .pay { color: var(--red); }
+  #board-skipped-wrap { display: none; }
+  #board-skipped-wrap.show { display: block; }
+  #board-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 9px;
+    padding-top: 7px;
+    border-top: 1px dashed rgba(51, 255, 102, 0.16);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  #board-foot b { color: var(--green-pale); font-weight: 700; }
+  #board-foot .skip-total b { color: var(--red); }
+
+  /* ----------------------------------------------------------- inventory */
+  #inventory {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 9px;
+    background: rgba(4, 11, 7, 0.8);
+    border: 1px solid rgba(51, 255, 102, 0.18);
+  }
+  .slot {
+    display: grid;
+    grid-template-columns: 16px auto;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px 4px 4px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    opacity: 0.6;
+    transition: opacity 120ms, border-color 120ms, background 120ms;
+  }
+  .slot.held { opacity: 1; border-color: var(--green); background: rgba(51, 255, 102, 0.12); }
+  .slot .swatch { width: 16px; height: 16px; border-radius: 3px; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35); }
+  .slot .count { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .slot .name {
+    grid-column: 2;
+    font-size: 7.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: -2px;
+  }
+
+  #hint {
+    position: absolute;
+    left: 20px;
+    bottom: 18px;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: rgba(201, 247, 212, 0.42);
+    line-height: 1.7;
+  }
+  #hint b { color: rgba(51, 255, 102, 0.72); font-weight: 600; }
+  #clock {
+    position: absolute;
+    right: 20px;
+    bottom: 18px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: rgba(201, 247, 212, 0.5);
+    font-variant-numeric: tabular-nums;
+  }
+  #crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translate(-50%, -50%);
+    opacity: 0.8;
+  }
+  #crosshair::before, #crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(182, 247, 198, 0.9);
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.9);
+  }
+  #crosshair::before { left: 50%; top: 0; width: 1px; height: 100%; transform: translateX(-50%); }
+  #crosshair::after { top: 50%; left: 0; height: 1px; width: 100%; transform: translateY(-50%); }
+
+  #toast {
+    position: absolute;
+    left: 50%;
+    top: 72px;
+    transform: translate(-50%, -6px);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 7px;
+    background: rgba(4, 12, 7, 0.86);
+    border: 1px solid rgba(51, 255, 102, 0.35);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--green-pale);
+    opacity: 0;
+    transition: opacity 200ms ease, transform 200ms ease;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast .tier { font-weight: 800; color: var(--green); }
+  #toast .pay { font-weight: 800; color: var(--amber); }
+  #toast.tier-medium { border-color: rgba(255, 209, 102, 0.55); }
+  #toast.tier-medium .tier { color: var(--amber); }
+  #toast.tier-high { border-color: rgba(255, 159, 67, 0.6); }
+  #toast.tier-high .tier { color: #ff9f43; }
+  #toast.tier-critical { border-color: rgba(255, 43, 208, 0.7); box-shadow: 0 0 34px rgba(255, 43, 208, 0.28); }
+  #toast.tier-critical .tier { color: var(--magenta); }
+  #toast.warn { border-color: rgba(255, 90, 99, 0.6); color: #ffc3c6; }
+
+  /* ------------------------------------------------------------- overlays */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 26px;
+  }
+  .overlay[hidden] { display: none; }
+  #title {
+    background:
+      radial-gradient(1000px 620px at 50% 118%, rgba(51, 255, 102, 0.14), transparent 62%),
+      radial-gradient(760px 520px at 50% 34%, rgba(3, 9, 5, 0.58), rgba(3, 9, 5, 0.28) 58%, rgba(3, 9, 5, 0.82));
+  }
+  .overlay.dim { background: rgba(3, 8, 5, 0.84); }
+  .card {
+    width: min(600px, 100%);
+    text-align: center;
+    padding: 26px 34px 24px;
+    border-radius: 14px;
+    background: linear-gradient(165deg, rgba(6, 16, 10, 0.86), rgba(3, 9, 5, 0.72));
+    border: 1px solid rgba(51, 255, 102, 0.28);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), inset 0 0 70px rgba(51, 255, 102, 0.04);
+  }
+  .logo-mark { display: block; width: 84px; height: 84px; margin: 0 auto 4px; }
+  .eyebrow { font-size: 9px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--muted); }
+  h1 {
+    margin: 8px 0 0;
+    font-size: clamp(42px, 8vw, 76px);
+    letter-spacing: 0.14em;
+    line-height: 0.92;
+    font-weight: 800;
+    color: var(--green-pale);
+    text-shadow: 0 0 34px rgba(51, 255, 102, 0.5), 0 0 90px rgba(51, 255, 102, 0.18);
+  }
+  h1 span { color: var(--green); }
+  .wordmark {
+    margin-top: 6px;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: lowercase;
+    color: rgba(201, 247, 212, 0.5);
+  }
+  .wordmark b { color: var(--green); letter-spacing: 0.06em; }
+  .tagline {
+    margin: 12px auto 0;
+    max-width: 470px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: rgba(201, 247, 212, 0.82);
+  }
+  .tagline em { color: var(--green); font-style: normal; font-weight: 700; }
+  .tagline .mag { color: var(--magenta); font-weight: 700; }
+  .controls-mini {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px 13px;
+    margin: 16px auto 2px;
+    max-width: 500px;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    color: rgba(201, 247, 212, 0.6);
+  }
+  .controls-mini kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    margin-right: 4px;
+    border-radius: 3px;
+    border: 1px solid rgba(51, 255, 102, 0.32);
+    background: rgba(51, 255, 102, 0.08);
+    font: inherit;
+    color: var(--green-pale);
+  }
+  button {
+    margin-top: 18px;
+    padding: 12px 38px;
+    border: 1px solid rgba(51, 255, 102, 0.6);
+    border-radius: 7px;
+    background: linear-gradient(180deg, #2fe05c, #128a38);
+    color: #03140a;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(18, 138, 56, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    transition: transform 90ms ease, box-shadow 120ms ease;
+  }
+  button:hover { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(18, 138, 56, 0.46); }
+  button:active { transform: translateY(1px); }
+  button.ghost {
+    margin-top: 8px;
+    padding: 7px 18px;
+    background: transparent;
+    border: 1px solid rgba(51, 255, 102, 0.26);
+    color: rgba(201, 247, 212, 0.72);
+    box-shadow: none;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+  }
+  .end-title {
+    margin: 8px 0 0;
+    font-size: clamp(28px, 5.4vw, 42px);
+    letter-spacing: 0.1em;
+    font-weight: 800;
+  }
+  .end-title.win { color: var(--green); text-shadow: 0 0 34px rgba(51, 255, 102, 0.5); }
+  .end-title.fail { color: var(--red); text-shadow: 0 0 34px rgba(255, 90, 99, 0.42); }
+  .end-body { margin-top: 9px; font-size: 12px; line-height: 1.65; color: rgba(201, 247, 212, 0.76); }
+  .end-body b { color: var(--amber); }
+  .end-grid { display: flex; justify-content: center; gap: 24px; margin-top: 16px; }
+  .end-grid .k { font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .end-grid .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--green-pale); }
+  #end-skipped.v { color: var(--red); }
+  #restart-btn { margin-top: 18px; }
+
+  #mute-btn {
+    position: fixed;
+    right: 16px;
+    bottom: 46px;
+    z-index: 12;
+    margin: 0;
+    padding: 6px 10px;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    background: rgba(4, 11, 7, 0.7);
+    border: 1px solid rgba(51, 255, 102, 0.22);
+    color: rgba(201, 247, 212, 0.62);
+    box-shadow: none;
+  }
+  #mute-btn:hover { transform: none; border-color: rgba(51, 255, 102, 0.45); }
+
+  #fatal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    place-items: center;
+    padding: 40px;
+    background: #040906;
+    text-align: center;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  #fatal.show { display: grid; }
+  #fatal code { color: var(--green); }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="BOUNTY HUNT: a voxel codebase where mined blocks can hide bugs worth a bounty"></canvas>
+<div id="glass"></div>
+
+<div id="hud" aria-hidden="true">
+  <section id="bounty-panel">
+    <div class="panel-head">
+      <img id="hud-logo" src="./assets/makefun-logo-192.png" alt="make.fun">
+      <span>bounty · live run</span>
+    </div>
+    <div id="bounty-row">
+      <div>
+        <div class="stat-k">bounty</div>
+        <div id="bounty-value">$0</div>
+      </div>
+      <div id="bounty-target">contract <b>$500</b><br><span id="bounty-left">$500 to go</span></div>
+    </div>
+    <div class="bar"><i id="bounty-progress"></i></div>
+    <div id="stat-row">
+      <div class="stat-k">bugs found<div class="stat-v"><span id="bugs-value">0</span><small> / <span id="bugs-total">12</span></small></div></div>
+      <div class="stat-k" id="integrity-panel">integrity<div class="stat-v"><span id="integrity-value">100</span><small>%</small></div></div>
+      <div style="grid-column: 1 / -1">
+        <div class="bar" style="margin-top:5px"><i id="integrity-fill" style="width:100%"></i></div>
+      </div>
+    </div>
+    <div id="scan-line">
+      <div>
+        <div class="stat-k">scans <span id="scans-value">3</span></div>
+        <div id="scan-pips"></div>
+      </div>
+      <button id="scan-btn" type="button">Q · scan</button>
+    </div>
+  </section>
+
+  <section id="hunter-board">
+    <div id="board-head"><span>hunter board</span><span id="board-progress">$0 / $500</span></div>
+    <div id="board-empty">No claims yet. Scan a column, dig a suspect block: a bug is worth $5 to $150.</div>
+    <div class="board-group" id="board-found-wrap" hidden>
+      <div class="board-group-title">found</div>
+      <div id="board-found"></div>
+    </div>
+    <div class="board-group" id="board-skipped-wrap">
+      <div class="board-group-title">skipped · lost to collapse</div>
+      <div id="board-skipped"></div>
+    </div>
+    <div id="board-foot">
+      <span>found <b id="board-found-total">$0</b></span>
+      <span class="skip-total">skipped <b id="board-skipped-total">$0</b></span>
+    </div>
+  </section>
+
+  <div id="hint">
+    <b>WASD</b> move · <b>Mouse</b> look · <b>LMB</b> mine · <b>RMB/F</b> place · <b>1-5</b> select<br>
+    <b>Q</b> scan · <b>Space</b> jump · <b>M</b> mute · <b>Esc</b> pause
+  </div>
+  <div id="clock">0:00</div>
+  <div id="crosshair"></div>
+  <div id="toast"><span class="tier"></span><span class="msg"></span><span class="pay"></span></div>
+  <div id="inventory"></div>
+</div>
+
+<div id="title" class="overlay">
+  <div class="card">
+    <img class="logo-mark" id="title-logo" src="./assets/makefun-logo.svg" alt="make.fun ghost mark">
+    <div class="eyebrow">a bounty on a voxel codebase</div>
+    <h1>BOUNTY <span>HUNT</span></h1>
+    <div class="wordmark">a bounty on <b>make.fun</b></div>
+    <p class="tagline">
+      The island is a codebase. Every block you mine can hide a bug worth
+      <em>$5 to $150</em> — but each dig costs integrity, and a rim collapse takes
+      the bugs in it with it. <span class="mag">Lose the CRITICAL and the run is over.</span>
+    </p>
+    <div class="controls-mini">
+      <span><kbd>WASD</kbd>move</span>
+      <span><kbd>Mouse</kbd>look</span>
+      <span><kbd>LMB</kbd>mine</span>
+      <span><kbd>RMB / F</kbd>place</span>
+      <span><kbd>1-5</kbd>select</span>
+      <span><kbd>Q</kbd>scan</span>
+      <span><kbd>Space</kbd>jump</span>
+      <span><kbd>Esc</kbd>pause</span>
+    </div>
+    <button id="play-btn" type="button">Play</button>
+    <div><button id="mute-title" class="ghost" type="button">Sound: on</button></div>
+  </div>
+</div>
+
+<div id="pause" class="overlay dim" hidden>
+  <div class="card">
+    <div class="eyebrow">paused</div>
+    <h1 style="font-size:clamp(26px,5vw,42px);letter-spacing:0.12em">SPLIT<br><span>SECOND</span></h1>
+    <p class="tagline">Integrity is where you left it. The bugs are not going anywhere either.</p>
+    <button id="resume-btn" type="button">Resume</button>
+    <div><button id="quit-btn" class="ghost" type="button">Abandon run</button></div>
+  </div>
+</div>
+
+<div id="end" class="overlay dim" hidden>
+  <div class="card">
+    <div class="eyebrow" id="end-eyebrow">run over</div>
+    <h2 class="end-title" id="end-title">THE CORE BUG IS LOST</h2>
+    <p class="end-body" id="end-body"></p>
+    <div class="end-grid">
+      <div><div class="k">bounty</div><div class="v" id="end-bounty">$0</div></div>
+      <div><div class="k">bugs</div><div class="v" id="end-bugs">0/12</div></div>
+      <div><div class="k">skipped</div><div class="v" id="end-skipped">$0</div></div>
+      <div><div class="k">time</div><div class="v" id="end-time">0:00</div></div>
+    </div>
+    <button id="restart-btn" type="button">New contract</button>
+  </div>
+</div>
+
+<button id="mute-btn" type="button" aria-label="Toggle sound">SOUND ON</button>
+
+<div id="fatal"><div>
+  <div style="font-size:18px;letter-spacing:0.16em;margin-bottom:10px">BOUNTY HUNT COULD NOT START</div>
+  <div id="fatal-msg">This browser needs WebGL2.</div>
+</div></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
