@@ -406,8 +406,10 @@ export function createRenderer(canvas) {
     drawVoxels(ghostVao, ghostCount);
   }
 
-  /** Additive halo / column beam. Points are [x,y,z, r,g,b, size] ... */
-  function drawGlow(points, depthTest = true) {
+  /** Halo / column beam. Points are [x,y,z, r,g,b, size] ... `opaque` draws a
+   * normal-blended core, which is how the CRITICAL column keeps its magenta
+   * against the phosphor green island instead of washing out to white. */
+  function drawGlow(points, depthTest = true, opaque = false) {
     if (!points || points.length === 0) return;
     state.drawn.glow++;
     if (depthTest) gl.enable(gl.DEPTH_TEST);
@@ -415,7 +417,8 @@ export function createRenderer(canvas) {
     gl.depthMask(false);
     gl.disable(gl.CULL_FACE);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    if (opaque) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    else gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     gl.bindBuffer(gl.ARRAY_BUFFER, glowBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, points, gl.DYNAMIC_DRAW);
     gl.useProgram(point.prog);

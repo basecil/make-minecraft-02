@@ -474,17 +474,23 @@ export class Game {
     const isl = this.island;
     const fade = Math.min(1, Math.max(0, (this.scan.until - this.elapsed) / 1.2));
     const points = [];
+    const critical = [];
     for (const col of this.scan.columns) {
       const top = isl.surfaceOf(col.x, col.z);
       if (top < 0) continue;
-      const color = col.critical ? [1.0, 0.16, 0.8] : [0.16, 0.95, 0.36];
-      const size = col.critical ? 0.62 : 0.42;
-      for (let y = Math.max(1, top - 12); y <= top + 0.6; y += 0.55) {
+      const color = col.critical ? [1.0, 0.08, 0.78] : [0.16, 0.95, 0.36];
+      const size = col.critical ? 1.05 : 0.62;
+      for (let y = Math.max(1, top - 12); y <= top + 0.6; y += 0.5) {
         const wobble = 1 + 0.16 * Math.sin(time * 4 + y * 1.7);
-        points.push(col.x + 0.5, y, col.z + 0.5, color[0] * fade, color[1] * fade, color[2] * fade, size * wobble);
+        const point = [col.x + 0.5, y, col.z + 0.5, color[0] * fade, color[1] * fade, color[2] * fade, size * wobble];
+        if (col.critical) critical.push(...point);
+        else points.push(...point);
       }
     }
+    // Green columns glow additively; the CRITICAL core is drawn opaque so its
+    // magenta survives over the island instead of adding up to white.
     if (points.length) this.renderer.drawGlow(new Float32Array(points), false);
+    if (critical.length) this.renderer.drawGlow(new Float32Array(critical), false, true);
   }
 
   drawCriticalGlow(time) {

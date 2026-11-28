@@ -82,6 +82,10 @@ export function stageShot(game, ui, hud, scene, seed) {
       columns.push({ x: bug.x, z: bug.z, critical: bug.tier === 'CRITICAL' });
       used.add(`${bug.x},${bug.z}`);
     }
+    if (isl.critical && !used.has(`${isl.critical.x},${isl.critical.z}`)) {
+      columns.push({ x: isl.critical.x, z: isl.critical.z, critical: true });
+      used.add(`${isl.critical.x},${isl.critical.z}`);
+    }
     for (let i = 0; i < 5; i++) {
       const col = decoyColumn(isl, seed, cx, cz, 9, used, i);
       if (col) columns.push(col);
