@@ -203,7 +203,7 @@ export class Game {
     this.integrity = Math.max(0, this.integrity - 1);
     this.particles.spawnBounty(bug.x, bug.y, bug.z, BUG_TIERS[bug.tier].color, bug.tier === 'CRITICAL' ? 48 : 30);
     this.audio?.tier(bug.tier);
-    this.hud?.showToast({ tier: bug.tier, message: 'bug found', pay: bug.pay, ms: 2400 });
+    this.hud?.showToast({ tier: bug.tier, message: 'found', pay: bug.pay, ms: 2400 });
     this.hud?.flash(bug.pay);
     this.lastClaim = bug;
     if (this.foundTotal >= BOUNTY_TARGET) {
@@ -226,8 +226,7 @@ export class Game {
     } else {
       this.hud?.showToast({
         tier: bug.tier,
-        message: `skipped · total -$${this.skippedTotal}`,
-        pay: bug.pay,
+        message: `skipped · -$${bug.pay}`,
         ms: 2800,
         warn: true,
       });

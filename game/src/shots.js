@@ -130,7 +130,7 @@ export function stageShot(game, ui, hud, scene, seed) {
     game.shake = 0;
     game.syncHud();
     // Captures can take a few seconds; keep the claim toast on screen.
-    hud.showToast({ tier: bug.tier, message: 'bug found', pay: bug.pay, ms: 60000 });
+    hud.showToast({ tier: bug.tier, message: 'found', pay: bug.pay, ms: 60000 });
     return;
   }
 
@@ -179,7 +179,7 @@ export function stageShot(game, ui, hud, scene, seed) {
       f.ttl = 60;
     }
     game.syncHud();
-    hud.showToast({ tier: victim.tier, message: `skipped · total -$${game.skippedTotal}`, pay: victim.pay, ms: 60000, warn: true });
+    hud.showToast({ tier: victim.tier, message: `skipped · -$${victim.pay}`, ms: 60000, warn: true });
     return;
   }
 }

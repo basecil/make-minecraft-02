@@ -43,6 +43,10 @@ make-minecraft-02-tools/verify/check.mjs, all passing; 4 screenshots captured
 from staged scenes and inspected by eye (cover shows the magenta CRITICAL scan
 column, BOUNTY $135, BUGS 4/12, INTEGRITY 62%).
 
+Toast copy fix: claim toast now reads "<TIER> BUG FOUND +$N" (no duplicated
+BUG) and the skip toast reads "<TIER> BUG SKIPPED · -$N" (no confusing trailing
++$N); 2-bugfound.jpg and 4-collapse.jpg recaptured and re-inspected.
+
 Deviations / notes:
 - BUILD.md's screenshot sample numbers ($215, BUGS 4/9) are illustrative; the
   cover stages its own consistent run ($135, BUGS 4/12, 62%).
