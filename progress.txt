@@ -1,0 +1,54 @@
+BOUNTY HUNT (make-minecraft-02) — build progress, 2026-11-28
+
+Entry: basecil/make-minecraft-02 — "BOUNTY HUNT", a voxel bug-bounty run.
+Theme: 0/301 prior feed entries used bug/code/hunt/bounty; terminal palette,
+not dusk/sky-blue. Everything under game/ is original (DWINDLE read only as an
+architecture reference; no file copied). vendor/makefun-game.ts untouched.
+
+Feature log (one commit per feature, basecil identity):
+ 1  repo skeleton, official logo assets, kit hand-in files
+ 2  offline static shell: title, HUD and hunter-board DOM
+ 3  WebGL2 renderer bootstrap, terminal void palette, camera + resize
+ 4  seeded codebase island, drill site, bug map (mix 1 LOW / 2 MED / 8 HIGH /
+    1 CRITICAL = max $505; $500 target kept)
+ 5  hidden-face meshing + ray picking
+ 6  player controller, input map (WASD/mouse/Q/F/1-5/Esc), pause
+ 7  mineBlock: outline, removal, break chips
+ 8  inventory, placement (never restores integrity), HUD wiring
+ 9  hidden bug planting surfaced to the run
+10  tier payout, toast, hunter-board rows
+11  limited scanner: flagged + decoy columns, beams
+12  integrity accounting + threshold rim collapse
+13  skipped bugs: named, valued, red on the board
+14  always-on bounty HUD (bounty, bugs, integrity, scans)
+15  hunter board: found/skipped counts and target progress
+16  win: CRITICAL claim and the $500 target
+17  fail: integrity 0, void, CRITICAL skipped (distinct copy)
+18  flow: Play, restart reseeds island + bug map
+19  title screen: BOUNTY HUNT, make.fun logo, twist, controls
+20  procedural WebAudio cues (mine/place/scan/tier/collapse/win/fail)
+21  terminal art direction; opaque magenta CRITICAL scan column
+22  official make.fun logo in title/HUD/favicon, fixed sizes
+23  four staged 1280x720 screenshots + shots.json mapping
+24  core-depth telemetry / deep CRITICAL placement
+25  scan-live + skipped/found economy readouts
+26  skipped bounty beside found total
+27  restart announces its new seed; new bug map every run
+28  all three fail states reachable and named on the end card
+29  authored main.ts; deterministic dossier (2 runs byte-identical, <1s each)
+30  README badges, GitHub About (homepage + makefun topic), kit check
+
+Verification: 35 real-browser checks (headless Chromium/SwiftShader via CDP) in
+make-minecraft-02-tools/verify/check.mjs, all passing; 4 screenshots captured
+from staged scenes and inspected by eye (cover shows the magenta CRITICAL scan
+column, BOUNTY $135, BUGS 4/12, INTEGRITY 62%).
+
+Deviations / notes:
+- BUILD.md's screenshot sample numbers ($215, BUGS 4/9) are illustrative; the
+  cover stages its own consistent run ($135, BUGS 4/12, 62%).
+- Target is $500 with a $505 maximum bug mix, so the target win is only
+  reachable on a near-perfect contract (the CRITICAL is one of the claims).
+  Both win branches are exercised in the check suite.
+- Submission is NOT done (per instruction). Kit check flags the submission-time
+  wallet-link gate (repo_owner) and the missing sealed recording, both out of
+  scope for this build session.

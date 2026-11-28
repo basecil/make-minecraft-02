@@ -2,7 +2,7 @@
  {
   "category": "foundation",
   "description": "Repository skeleton: game/ static shell, main.ts, serve.ts and vendor/makefun-game.ts from the kit starter (brought in unchanged BEFORE recording).",
-  "passes": false,
+  "passes": true,
   "steps": [
    "game/index.html exists as a regular file under 1 MiB",
    "main.ts exists at repo root and imports buildDossier from ./vendor/makefun-game.ts",
@@ -13,7 +13,7 @@
  {
   "category": "foundation",
   "description": "Offline static shell: game/index.html plus ES modules load with zero network references and no external paths.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Every script/link/import in index.html is a relative path inside game/ or a data: URI",
    "No http://, https:// or protocol-relative URL appears in any reachable game/ source",
@@ -23,7 +23,7 @@
  {
   "category": "render",
   "description": "Custom WebGL voxel renderer bootstrap: canvas, perspective camera, resize handling, clear/background pass (dark terminal sky).",
-  "passes": false,
+  "passes": true,
   "steps": [
    "game/src/renderer.js creates a WebGL context and a depth-tested perspective camera",
    "Canvas fills the window and keeps a correct aspect ratio after a resize",
@@ -33,7 +33,7 @@
  {
   "category": "world",
   "description": "Codebase island + palette: deterministic seeded ~28x28 island with layered docs/source/test/config/core bands in distinct terminal-green colors.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "generateIsland(seed) returns a voxel grid of roughly 28x28 columns with several vertical layers",
    "Same seed produces the same grid, different seed produces a different shape",
@@ -46,7 +46,7 @@
  {
   "category": "render",
   "description": "Chunk meshing with hidden-face culling so the island renders as solid voxel geometry at a playable frame rate.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Only faces adjacent to air are emitted into the vertex buffer",
    "Rebuild mesh after mine/place/collapse updates the visible geometry",
@@ -56,7 +56,7 @@
  {
   "category": "player",
   "description": "Player controller + input map: WASD, mouse look with pointer lock, gravity, Space jump, AABB collision; Esc pauses, Q scans, M mutes, F places, nothing dead-ends.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "WASD moves relative to look direction and Space jumps",
    "Mouse look rotates the camera under pointer lock",
@@ -69,7 +69,7 @@
  {
   "category": "interaction",
   "description": "mineBlock(): click raycasts to the aimed block, highlights it, removes it and spawns break particles.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Aimed block shows a highlight outline before any click",
    "Left click removes the aimed block and the mesh updates",
@@ -79,7 +79,7 @@
  {
   "category": "interaction",
   "description": "Inventory + place: mined blocks are collected and shown as per-kind counts; placing costs inventory and never restores integrity.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Mining a block increments that block kind's count in the inventory",
    "Inventory display lists each held kind with its count",
@@ -92,7 +92,7 @@
  {
   "category": "bugs",
   "description": "Hidden bugs: plantBugs() seeds N bugs into random blocks at generation, tier by depth (shallow LOW, core CRITICAL, exactly 1 CRITICAL).",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Each run plants a fixed count of bugs (e.g. 9) at seeded random positions",
    "Bug tier follows depth: shallow bugs are LOW, deepest is the single CRITICAL",
@@ -103,7 +103,7 @@
  {
   "category": "bugs",
   "description": "Bug tiers + payout: LOW $5 / MEDIUM $15 / HIGH $40 / CRITICAL $150, deeper pays more; finding a bug pays out with tier toast, tier particles and tier sound.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "BUG_TIERS table defines 4 tiers with distinct dollar values",
    "Mining a bugged block pays its tier value into the bounty total",
@@ -116,7 +116,7 @@
  {
   "category": "bugs",
   "description": "Scanner: limited charges (e.g. 3 per run) highlight suspicious columns for a few seconds; information, not an answer.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Q (and HUD button) spends one scan charge and highlights suspicious columns",
    "Scan charges decrease and reach 0, after which scanning is refused with a message",
@@ -126,7 +126,7 @@
  {
   "category": "twist",
   "description": "Island integrity: every mined block permanently subtracts 1; crossing thresholds collapses rim columns (collapseEdge).",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Integrity starts at a fixed total and every mined block subtracts 1, never refunded by placing",
    "Crossing an integrity threshold collapses rim columns visibly",
@@ -136,7 +136,7 @@
  {
   "category": "twist",
   "description": "skipBug(): a bug in a collapsed column is lost forever and recorded SKIPPED on the hunter board with its $ value.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Collapsing a column that holds an un-found bug marks that bug SKIPPED",
    "Hunter board shows skipped bugs in red with tier and $ value",
@@ -146,7 +146,7 @@
  {
   "category": "hud",
   "description": "Bounty HUD: large always-visible BOUNTY $, BUGS found/total, INTEGRITY %, scans left, inventory and score.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "HUD shows bounty total in dollars, large and always visible during play",
    "HUD shows bugs found/total, integrity %, and scans remaining",
@@ -156,7 +156,7 @@
  {
   "category": "hud",
   "description": "Hunter board: side panel listing found bugs (tier, depth, $) and skipped bugs (red), plus bounty target.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Hunter board lists every found bug with tier, depth and $",
    "Hunter board lists every skipped bug in red",
@@ -166,7 +166,7 @@
  {
   "category": "goal",
   "description": "Win condition: finding the CRITICAL bug in the core, or reaching the bounty target ($500), ends the run in a win.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Mining the CRITICAL bug ends the run with a win screen showing bounty, bugs and time",
    "Reaching the bounty target also ends the run with a win screen",
@@ -176,7 +176,7 @@
  {
   "category": "fail",
   "description": "Fail states: integrity 0 (island gone), falling into the void, or the CRITICAL bug getting skipped.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Integrity reaching 0 ends the run with a fail screen",
    "Falling below the island ends the run with a fail screen",
@@ -186,7 +186,7 @@
  {
   "category": "flow",
   "description": "Run flow and restart: title -> play -> win/fail -> restart loop with no dead ends; restart reseeds island AND bug placement.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Title Play starts a run; win/fail screens each offer restart",
    "Restart generates a new island seed and a new bug placement",
@@ -196,7 +196,7 @@
  {
   "category": "flow",
   "description": "Title screen: BOUNTY HUNT name, official make.fun logo, one-line twist explanation, short controls summary and a Play button.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Title screen shows the game name BOUNTY HUNT",
    "Title screen shows the official make.fun logo (ghost mark) clearly",
@@ -207,7 +207,7 @@
  {
   "category": "audio",
   "description": "Own procedural WebAudio sound: mine blip, place, scan sweep, bounty chime per tier, collapse alarm, win and fail cues.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Mining and placing produce distinct procedural sounds",
    "Finding a bug plays a bounty chime that differs by tier",
@@ -218,7 +218,7 @@
  {
   "category": "art",
   "description": "Chosen art direction: dark terminal palette (near-black sky, phosphor-green blocks, amber warnings, magenta CRITICAL), glowing scan highlights.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Sky, fog and block colors read as terminal/code, not dusk/sky",
    "CRITICAL bug glow and scan highlights are magenta/green and legible at a glance",
@@ -227,8 +227,8 @@
  },
  {
   "category": "art",
-  "description": "Official make.fun logo in-game: ghost mark on the title screen, small mark in the HUD, SVG favicon — original files, only scaled.",
-  "passes": false,
+  "description": "Official make.fun logo in-game: ghost mark on the title screen, small mark in the HUD, SVG favicon \u2014 original files, only scaled.",
+  "passes": true,
   "steps": [
    "Logo make.fun tampil jelas di title screen (terlihat di screenshot title)",
    "Logo di HUD (small mark) and favicon load from local game/assets/ files, offline",
@@ -238,7 +238,7 @@
  {
   "category": "media",
   "description": "Screenshot staging + captures: ?shot=<scene>&seed=N stages a scene and window.__shotReady fires; 4 real in-browser screenshots (cover = scan reveal + bounty HUD).",
-  "passes": false,
+  "passes": true,
   "steps": [
    "?shot=title stages the title screen with logo",
    "?shot=play stages a real mine + bug find with HUD and hunter board",
@@ -252,8 +252,8 @@
  },
  {
   "category": "edge-vs-r1",
-  "description": "R2 beats DWINDLE on challenge curve: no trivial win path — the CRITICAL bug is buried deep and reaching it costs integrity through collapse thresholds.",
-  "passes": false,
+  "description": "R2 beats DWINDLE on challenge curve: no trivial win path \u2014 the CRITICAL bug is buried deep and reaching it costs integrity through collapse thresholds.",
+  "passes": true,
   "steps": [
    "A straight-down dig to the core crosses at least one collapse threshold before reaching the CRITICAL bug",
    "Winning a run leaves integrity well below 97% in a normal playthrough",
@@ -263,27 +263,27 @@
  {
   "category": "edge-vs-r1",
   "description": "R2 beats DWINDLE on decision depth: scan vs blind dig vs hold is a real economic choice with different expected values.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Blind digging has a measurably worse bounty-per-integrity than scanned digging in a test run",
-   "Holding (not digging) preserves integrity while bounty stalls — the trade-off is visible in the HUD",
+   "Holding (not digging) preserves integrity while bounty stalls \u2014 the trade-off is visible in the HUD",
    "Hunter board + bounty $ make the consequence of each choice readable after the fact"
   ]
  },
  {
   "category": "edge-vs-r1",
   "description": "R2 beats DWINDLE on stakes: skipped bugs are named, dollar-valued losses on the hunter board, not an abstract number.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "A collapse that takes a bug shows its tier and $ as SKIPPED on the board",
    "Skipped total is visible next to found total in the HUD/board",
-   "A run can lose winnable bounty without losing the run — verified by collapsing a bugged rim column"
+   "A run can lose winnable bounty without losing the run \u2014 verified by collapsing a bugged rim column"
   ]
  },
  {
   "category": "edge-vs-r1",
   "description": "R2 beats DWINDLE on variety: bug placement is seeded random per run, so no two runs share the same risk map.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Two runs with different seeds plant bugs at different positions/tiers",
    "Restart produces a different bug layout (verified by reading planted positions in two runs)",
@@ -293,7 +293,7 @@
  {
   "category": "edge-vs-r1",
   "description": "R2 beats DWINDLE on fail states that can actually happen: integrity 0, void fall, and CRITICAL skipped are all reachable in normal play.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "Greedy blind digging reaches integrity 0 before the CRITICAL bug in a test run",
    "CRITICAL skipped is reachable by collapsing the core column (verified in a staged run)",
@@ -303,7 +303,7 @@
  {
   "category": "delivery",
   "description": "main.ts hand-in: copies game/ and screenshots/ to the output dir and writes dossier.json via buildDossier; two runs byte-identical, <=10s each.",
-  "passes": false,
+  "passes": true,
   "steps": [
    "mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts succeeds and writes dossier.json",
    "Two consecutive runs produce byte-identical output",
@@ -313,7 +313,7 @@
  {
   "category": "delivery",
   "description": "Kit local checks and branding: game limits, references and license pass; README carries the 3 live make.fun badges; GitHub About set (homepage=bounty URL, topic makefun).",
-  "passes": false,
+  "passes": true,
   "steps": [
    "node cli/makefun.mjs check --kit . --repo <repo> passes (LICENSE, entrypoint, snapshot caps)",
    "README shows the 3 live badges for make-minecraft-02 with no {owner} placeholder",
