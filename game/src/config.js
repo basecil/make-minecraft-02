@@ -64,8 +64,16 @@ export const BUG_TIERS = {
 
 export const BUG_ORDER = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 
-/** How many bugs one island hides, and how many scans the run allows. */
+/**
+ * How many bugs one island hides, and the exact tier mix planted per run.
+ * The mix caps the run at $505: 1x5 + 2x15 + 8x40 + 1x150.
+ */
 export const BUG_COUNT = 12;
+export const BUG_MIX = { LOW: 1, MEDIUM: 2, HIGH: 8, CRITICAL: 1 };
+export const BUG_MAX_BOUNTY = Object.entries(BUG_MIX).reduce(
+  (sum, [tier, count]) => sum + (BUG_TIERS[tier]?.pay ?? 0) * count,
+  0,
+);
 export const SCAN_CHARGES = 3;
 export const SCAN_SECONDS = 8;
 export const SCAN_RADIUS = 10;
@@ -101,7 +109,7 @@ export const PLAYER = {
   walkSpeed: 4.8,
   accel: 30,
   jumpSpeed: 8.2,
-  gravity: 24,
+  pull: 24,
   reach: 6.2,
   killY: -24,
   spawnClearance: 2,
