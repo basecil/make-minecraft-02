@@ -138,9 +138,10 @@ function resume() {
 
 function restart() {
   audio.unlock();
-  game.restart();
+  const seed = game.restart();
   game.cameraOverride = null;
   ui.show('play');
+  hud.toast(`NEW CONTRACT · SEED ${seed}`, 2200);
   input.requestLock();
 }
 
