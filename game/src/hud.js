@@ -33,6 +33,7 @@ export function createHud() {
     boardEmpty: byId('board-empty'),
     boardFoundWrap: byId('board-found-wrap'),
     boardFound: byId('board-found'),
+    boardFoundCount: byId('board-found-count'),
     boardSkippedWrap: byId('board-skipped-wrap'),
     boardSkipped: byId('board-skipped'),
     boardSkippedCount: byId('board-skipped-count'),
@@ -171,6 +172,7 @@ export function createHud() {
         if (foundKey !== last.found) {
           last.found = foundKey;
           nodes.boardFound.replaceChildren(...found.slice().reverse().map((b) => bugRow(b)));
+          nodes.boardFoundCount.textContent = String(found.length);
           nodes.boardFoundWrap.hidden = found.length === 0;
           nodes.boardEmpty.hidden = found.length > 0 || skipped.length > 0;
         }

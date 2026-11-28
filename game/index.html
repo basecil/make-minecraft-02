@@ -260,7 +260,7 @@
     text-decoration-color: rgba(255, 90, 99, 0.6);
   }
   .bug-row.skipped .tier, .bug-row.skipped .pay { color: var(--red); }
-  #board-skipped-count {
+  #board-found-count, #board-skipped-count {
     display: inline-block;
     min-width: 14px;
     padding: 0 4px;
@@ -597,7 +597,7 @@
     <div id="board-head"><span>hunter board</span><span id="board-progress">$0 / $500</span></div>
     <div id="board-empty">No claims yet. Scan a column, dig a suspect block: a bug is worth $5 to $150.</div>
     <div class="board-group" id="board-found-wrap" hidden>
-      <div class="board-group-title">found</div>
+      <div class="board-group-title">found <span id="board-found-count">0</span></div>
       <div id="board-found"></div>
     </div>
     <div class="board-group" id="board-skipped-wrap">
