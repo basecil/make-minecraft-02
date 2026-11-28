@@ -8,6 +8,7 @@ import { Game } from './game.js';
 import { createHud } from './hud.js';
 import { createInput } from './input.js';
 import { createRenderer } from './render.js';
+import { stageShot } from './shots.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed') ?? 7) || 7;
@@ -148,6 +149,7 @@ function abandon() {
   game.restart();
   game.state = 'title';
   ui.show('title');
+if (shotMode) stageShot(game, ui, hud, shotParam, seed);
   input.releaseLock();
 }
 
@@ -178,6 +180,7 @@ byId('mute-title').addEventListener('click', (event) => {
 });
 
 ui.show('title');
+if (shotMode) stageShot(game, ui, hud, shotParam, seed);
 
 /** Title backdrop: a slow orbit over the island, behind the title card. */
 function titleCamera(timeSeconds) {
@@ -201,6 +204,20 @@ function draw(now) {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
   time += dt;
+
+  if (shotMode) {
+    // Staged scenes are frozen: fixed render time, no physics, no look.
+    if (game.state === 'title') {
+      const cam = titleCamera(2.4);
+      game.cameraOverride = { ...cam, pitch: cam.pitch };
+    }
+    game.render(2.4);
+    window.__bountyHunt.frames++;
+    shotFrames++;
+    if (shotFrames >= 2) window.__shotReady = true;
+    requestAnimationFrame(draw);
+    return;
+  }
 
   if (game.state === 'title') {
     const cam = titleCamera(time);
