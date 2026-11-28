@@ -89,17 +89,22 @@ export function stageShot(game, ui, hud, scene, seed) {
     game.scan = { until: game.elapsed + 8, columns, started: game.elapsed };
     game.target = { x: Math.round(cx) + 1, y: surfaceY, z: Math.round(cz) - 1 };
 
-    const eye = [cx + 15.5, surfaceY + 11.5, cz + 16.5];
-    lookFrom(game, eye, [cx, surfaceY - 3.5, cz]);
+    const eye = [cx + 12.2, surfaceY + 8.6, cz + 13.4];
+    lookFrom(game, eye, [cx, surfaceY - 5.5, cz]);
     game.syncHud();
     return;
   }
 
   if (scene === 'play') {
     const bug = isl.bugList
-      .filter((b) => b.tier === 'HIGH')
+      .filter((b) => b.tier === 'MEDIUM')
       .sort((a, b) => a.depth - b.depth)[0];
-    openAbove(game, bug, 3);
+    // A real dig: a 3x3 shaft down to the suspect block, open to the sky.
+    for (let dy = 1; dy <= 4; dy++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dx = -1; dx <= 1; dx++) isl.mine(bug.x + dx, bug.y + dy, bug.z + dz);
+      }
+    }
     game.remesh();
     game.player.spawnAt(bug.x + 0.5, bug.y + 1, bug.z + 0.5, 0);
     game.player.pitch = -1.5;
@@ -109,12 +114,19 @@ export function stageShot(game, ui, hud, scene, seed) {
     // Freeze a rich burst and frame the fresh claim close up.
     game.particles.spawnBounty(bug.x, bug.y, bug.z, '#ff9f43', 40);
     game.particles.update(0.12);
-    const eye = [bug.x + 3.4, bug.y + 3.2, bug.z + 3.9];
-    lookFrom(game, eye, [bug.x + 0.5, bug.y + 0.6, bug.z + 0.5]);
+    for (const p of game.particles.items) {
+      p.size = Math.max(p.size, 0.14) * 1.5;
+      p.life = p.ttl;
+    }
+    const localTop = isl.surfaceOf(bug.x, bug.z);
+    const eye = [bug.x + 8.4, localTop + 11.2, bug.z + 9.2];
+    lookFrom(game, eye, [bug.x + 0.5, bug.y + 0.4, bug.z + 0.5]);
     game.player.spawnAt(eye[0], eye[1] - 1.6, eye[2], 0);
     game.target = { x: bug.x, y: bug.y, z: bug.z };
     game.shake = 0;
     game.syncHud();
+    // Captures can take a few seconds; keep the claim toast on screen.
+    hud.showToast({ tier: bug.tier, message: 'bug found', pay: bug.pay, ms: 60000 });
     return;
   }
 
@@ -125,12 +137,12 @@ export function stageShot(game, ui, hud, scene, seed) {
     const victim = isl.bugList.find((b) => b.tier === 'HIGH' && !b.found);
     game.integrity = 6;
     game.scans = 0;
-    game.collapses = 180;
+    game.collapses = 3;
     game.collapseRim(6);
     game.collapses = 3;
     // Make sure the skipped row is populated even if the peel missed that bug.
     if (victim && !victim.skipped && !victim.found) game.skipBug(victim);
-    for (let i = 0; i < 18; i++) game.updateFalling(1 / 60);
+    for (let i = 0; i < 6; i++) game.updateFalling(1 / 60);
     const removed = game.lastCollapse?.removed ?? [];
     let focus = null;
     for (const block of removed) {
@@ -138,12 +150,32 @@ export function stageShot(game, ui, hud, scene, seed) {
       if (!focus || d > focus.d) focus = { x: block.x, y: block.y, z: block.z, d };
     }
     if (!focus) focus = { x: Math.round(cx) + 6, y: surfaceY - 4, z: Math.round(cz) + 6, d: 8 };
-    const eye = [focus.x - 5.5, focus.y + 8.5, focus.z + 6.5];
-    lookFrom(game, eye, [focus.x, focus.y - 2.5, focus.z]);
+    // Stand outside the bite and look along the collapsing edge, so the void,
+    // the loose cubes and the missing rim are all in frame.
+    const ox = focus.x - cx;
+    const oz = focus.z - cz;
+    const ol = Math.hypot(ox, oz) || 1;
+    const eye = [focus.x + (ox / ol) * 7.5, focus.y + 5.2, focus.z + (oz / ol) * 7.5];
+    lookFrom(game, eye, [focus.x - (ox / ol) * 4.0, focus.y - 3.2, focus.z - (oz / ol) * 4.0]);
     game.player.spawnAt(eye[0], eye[1] - 1.6, eye[2], 0);
     game.shake = 0.55;
     game.elapsed = 204;
+    // Float a handful of real removed cubes out over the void, so the collapse
+    // is visible in the still as falling blocks rather than a missing band.
+    const pool = game.falling.slice(0, 14);
+    for (const f of pool) {
+      const fx = f.x - cx;
+      const fz = f.z - cz;
+      const fl = Math.hypot(fx, fz) || 1;
+      f.dx += (fx / fl) * 2.6;
+      f.dz += (fz / fl) * 2.6;
+      f.dy += 1.4;
+      f.size = 1;
+      f.life = 60;
+      f.ttl = 60;
+    }
     game.syncHud();
+    hud.showToast({ tier: victim.tier, message: `skipped · total -$${game.skippedTotal}`, pay: victim.pay, ms: 60000, warn: true });
     return;
   }
 }
