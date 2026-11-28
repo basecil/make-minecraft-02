@@ -80,6 +80,13 @@ export class Game {
     return this.found.reduce((sum, b) => sum + b.pay, 0);
   }
 
+  /** How many blocks below its column's surface the CRITICAL sits. */
+  get coreDepth() {
+    const c = this.critical;
+    if (!c) return 0;
+    return Math.max(0, this.island.surfaceOf(c.x, c.z) - c.y);
+  }
+
   /** Remaining bugs by tier: the harness and the HUD both read this. */
   get bugTierCounts() {
     const counts = { LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 };
@@ -425,6 +432,9 @@ export class Game {
       integrity: this.integrityPercent,
       blocksSpent: this.integrityMax - this.integrity,
       scans: this.scans,
+      scanActive: Boolean(this.scan),
+      skippedTotal: this.skippedTotal,
+      seed: this.seed,
       clock: this.hud.formatTime(this.elapsed),
       inventory: this.inventory,
       selected: this.selected,
