@@ -209,10 +209,17 @@ export class Game {
     bug.skipped = true;
     this.skipped.push(bug);
     this.audio?.skip();
+    this.lastSkip = bug;
     if (bug.tier === 'CRITICAL') {
       this.end('fail', 'critical-skipped');
     } else {
-      this.hud?.showToast({ tier: bug.tier, message: 'skipped · lost to collapse', pay: bug.pay, ms: 2600, warn: true });
+      this.hud?.showToast({
+        tier: bug.tier,
+        message: `skipped · total -$${this.skippedTotal}`,
+        pay: bug.pay,
+        ms: 2800,
+        warn: true,
+      });
     }
     return bug;
   }
