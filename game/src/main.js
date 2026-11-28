@@ -240,6 +240,10 @@ window.__bountyHunt = {
   blocks: BLOCKS.filter((b) => b.id !== AIR).map((b) => ({
     id: b.id, key: b.key, name: b.name, color: b.color,
   })),
+  get bugs() {
+    return game.island.bugList.map((b) => ({ ...b }));
+  },
+  get bugTierCounts() { return game.bugTierCounts; },
   tick(dt, cmd = {}) {
     if (cmd.look) game.player.look(cmd.look[0], cmd.look[1]);
     game.update(dt, cmd);
