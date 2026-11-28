@@ -44,7 +44,7 @@ function decoyColumn(island, seed, cx, cz, radius, used, n) {
     if (used.has(key)) continue;
     if (island.groundHeight(x, z) < 1) continue;
     used.add(key);
-    return { x, z, critical: false };
+    return { x, z };
   }
   return null;
 }
@@ -66,8 +66,8 @@ export function stageShot(game, ui, hud, scene, seed) {
   game.state = 'play';
 
   if (scene === 'scan') {
-    // Mid-run: four claims banked, integrity spent, a scan still live. One
-    // flagged column is the CRITICAL, so the magenta beam reads immediately.
+    // Mid-run: four claims banked, integrity spent, a scan still live. Every
+    // flagged column reads the same green beam: the scan narrows the search.
     const found = isl.bugList.filter((b) => b.tier === 'HIGH').slice(0, 3)
       .concat(isl.bugList.filter((b) => b.tier === 'MEDIUM').slice(0, 1));
     for (const bug of found) markFound(game, bug);
@@ -79,11 +79,11 @@ export function stageShot(game, ui, hud, scene, seed) {
     const columns = [];
     const near = isl.bugList.filter((b) => Math.hypot(b.x - cx, b.z - cz) <= 8);
     for (const bug of near) {
-      columns.push({ x: bug.x, z: bug.z, critical: bug.tier === 'CRITICAL' });
+      columns.push({ x: bug.x, z: bug.z });
       used.add(`${bug.x},${bug.z}`);
     }
     if (isl.critical && !used.has(`${isl.critical.x},${isl.critical.z}`)) {
-      columns.push({ x: isl.critical.x, z: isl.critical.z, critical: true });
+      columns.push({ x: isl.critical.x, z: isl.critical.z });
       used.add(`${isl.critical.x},${isl.critical.z}`);
     }
     for (let i = 0; i < 5; i++) {

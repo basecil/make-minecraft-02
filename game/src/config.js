@@ -76,10 +76,10 @@ export const BUG_MAX_BOUNTY = Object.entries(BUG_MIX).reduce(
 );
 export const SCAN_CHARGES = 3;
 export const SCAN_SECONDS = 8;
-export const SCAN_RADIUS = 10;
+export const SCAN_RADIUS = 6;
 
 /** Bounty target: collect this much and the contract closes in your favour. */
-export const BOUNTY_TARGET = 500;
+export const BOUNTY_TARGET = 250;
 
 export const WORLD = {
   sizeX: 28,
@@ -100,7 +100,7 @@ export const WORLD = {
 export const INTEGRITY = 100;
 
 /** Integrity percentages that peel a rim band off the island. */
-export const COLLAPSE_THRESHOLDS = [82, 69, 57, 46, 36, 27, 19, 13, 8, 4];
+export const COLLAPSE_THRESHOLDS = [90, 69, 57, 46, 36, 27, 19, 13, 8, 4];
 
 export const PLAYER = {
   width: 0.62,

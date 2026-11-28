@@ -97,7 +97,7 @@ export class Game {
   }
 
   get score() {
-    return this.foundTotal + this.bugsFound * 25 + this.collapses * 10;
+    return this.foundTotal + this.bugsFound * 25;
   }
 
   start() {
@@ -200,12 +200,16 @@ export class Game {
     bug.found = true;
     this.found.push(bug);
     this.island.set(bug.x, bug.y, bug.z, BUG);
-    this.integrity = Math.max(0, this.integrity - 1);
     this.particles.spawnBounty(bug.x, bug.y, bug.z, BUG_TIERS[bug.tier].color, bug.tier === 'CRITICAL' ? 48 : 30);
     this.audio?.tier(bug.tier);
     this.hud?.showToast({ tier: bug.tier, message: 'found', pay: bug.pay, ms: 2400 });
-    this.hud?.flash(bug.pay);
+    this.hud?.flash(bug);
     this.lastClaim = bug;
+    // The claim itself costs one integrity, exactly like any other mine, so a
+    // claim can push the island over a threshold. If that collapse takes the
+    // CRITICAL the run has already failed: never overwrite it with a win.
+    this.spendIntegrity(1);
+    if (this.state !== 'play') return bug;
     if (this.foundTotal >= BOUNTY_TARGET) {
       this.end('win', 'target');
     } else if (bug.tier === 'CRITICAL') {
@@ -248,8 +252,8 @@ export class Game {
 
   collapseRim(threshold) {
     const result = collapseEdge(this.island, {
-      bandWidth: 1.0 + this.collapses * 0.12,
-      maxBlocks: 110,
+      bandWidth: 1.0 + this.collapses * 0.25,
+      maxBlocks: 200,
     });
     this.collapses++;
     this.lastCollapse = { threshold, ...result };
@@ -323,8 +327,9 @@ export class Game {
       const key = `${x},${z}`;
       if (seen.has(key)) return;
       seen.add(key);
-      const critical = isl.bugList.some((b) => b.x === x && b.z === z && b.tier === 'CRITICAL' && !b.found && !b.skipped);
-      columns.push({ x, z, critical });
+      // A scan flags columns, never the answer: the CRITICAL column reads like
+      // every other suspect column, so the scan cannot point straight at it.
+      columns.push({ x, z });
     };
     for (const bug of isl.bugList) {
       if (bug.found || bug.skipped) continue;
@@ -478,29 +483,25 @@ export class Game {
     r.drawParticles(particles.data, particles.count);
   }
 
-  /** Vertical additive beams over the scanned columns: green normally, the
-   * CRITICAL column magenta. Drawn over the world so a scan reads through rock. */
+  /** Vertical additive beams over the scanned columns, all the same green: a
+   * scan narrows the search, it does not label the prize. Drawn over the world
+   * so a scan reads through rock. */
   drawScanBeams(time) {
     const isl = this.island;
     const fade = Math.min(1, Math.max(0, (this.scan.until - this.elapsed) / 1.2));
     const points = [];
-    const critical = [];
     for (const col of this.scan.columns) {
       const top = isl.surfaceOf(col.x, col.z);
       if (top < 0) continue;
-      const color = col.critical ? [1.0, 0.08, 0.78] : [0.16, 0.95, 0.36];
-      const size = col.critical ? 1.05 : 0.62;
       for (let y = Math.max(1, top - 12); y <= top + 0.6; y += 0.5) {
         const wobble = 1 + 0.16 * Math.sin(time * 4 + y * 1.7);
-        const point = [col.x + 0.5, y, col.z + 0.5, color[0] * fade, color[1] * fade, color[2] * fade, size * wobble];
-        if (col.critical) critical.push(...point);
-        else points.push(...point);
+        points.push(
+          col.x + 0.5, y, col.z + 0.5,
+          0.16 * fade, 0.95 * fade, 0.36 * fade, 0.62 * wobble,
+        );
       }
     }
-    // Green columns glow additively; the CRITICAL core is drawn opaque so its
-    // magenta survives over the island instead of adding up to white.
     if (points.length) this.renderer.drawGlow(new Float32Array(points), false);
-    if (critical.length) this.renderer.drawGlow(new Float32Array(critical), false, true);
   }
 
   drawCriticalGlow(time) {
