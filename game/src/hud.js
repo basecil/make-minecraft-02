@@ -236,12 +236,15 @@ export function createHud() {
     toast(text, ms = 1700) {
       this.showToast({ message: text, ms });
     },
-    /** A big, short-lived +$N over the crosshair when a bug pays out. */
-    flash(pay) {
-      if (pay === this.lastFlash) return;
-      this.lastFlash = pay;
+    /** A big, short-lived +$N over the crosshair when a bug pays out. Keyed by
+     * the claim's id, so two claims of the same value both animate. */
+    flash(bug) {
+      if (!bug) return;
+      const key = bug.id ?? bug.pay;
+      if (key === this.lastFlash) return;
+      this.lastFlash = key;
       const node = nodes.claimFlash;
-      node.textContent = `+$${pay}`;
+      node.textContent = `+$${bug.pay}`;
       node.classList.remove('pop');
       void node.offsetWidth;
       node.classList.add('pop');

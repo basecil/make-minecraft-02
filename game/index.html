@@ -170,10 +170,16 @@
     width: 14px;
     height: 7px;
     border-radius: 2px;
-    border: 1px solid rgba(51, 255, 102, 0.45);
-    background: rgba(51, 255, 102, 0.1);
+    border: 1px solid rgba(51, 255, 102, 0.75);
+    background: var(--green);
+    box-shadow: 0 0 8px rgba(51, 255, 102, 0.45);
   }
-  .pip.spent { background: var(--green); box-shadow: 0 0 10px rgba(51, 255, 102, 0.6); }
+  /* A charge still available is lit; a spent one goes dark. */
+  .pip.spent {
+    background: rgba(51, 255, 102, 0.08);
+    border-color: rgba(51, 255, 102, 0.22);
+    box-shadow: none;
+  }
   #scan-btn {
     pointer-events: auto;
     border: 1px solid rgba(51, 255, 102, 0.4);
@@ -611,7 +617,7 @@
         <div class="stat-k">bounty</div>
         <div id="bounty-value">$0</div>
       </div>
-      <div id="bounty-target">contract <b id="bounty-target-value">$500</b><br><span id="bounty-left">$500 to go</span></div>
+      <div id="bounty-target">contract <b id="bounty-target-value">$250</b><br><span id="bounty-left">$250 to go</span></div>
     </div>
     <div class="bar"><i id="bounty-progress"></i></div>
     <div id="bounty-skipped">skipped <b>$0</b></div>
@@ -632,7 +638,7 @@
   </section>
 
   <section id="hunter-board">
-    <div id="board-head"><span>hunter board</span><span id="board-progress">$0 / $500</span></div>
+    <div id="board-head"><span>hunter board</span><span id="board-progress">$0 / $250</span></div>
     <div id="board-empty">No claims yet. Scan a column, dig a suspect block: a bug is worth $5 to $150.</div>
     <div class="board-group" id="board-found-wrap" hidden>
       <div class="board-group-title">found <span id="board-found-count">0</span></div>

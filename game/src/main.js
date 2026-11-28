@@ -2,7 +2,7 @@
 // overlay flow (title -> play -> win/fail -> new contract). The frame loop and
 // the DOM shell live here; the game rules live in game.js.
 
-import { AIR, BLOCKS, HOLDABLE, SHOT_SCENES, WORLD } from './config.js';
+import { AIR, BLOCKS, BOUNTY_TARGET, HOLDABLE, SHOT_SCENES, WORLD } from './config.js';
 import { createAudio } from './audio.js';
 import { Game } from './game.js';
 import { createHud } from './hud.js';
@@ -76,7 +76,7 @@ const ui = {
     titleNode.className = `end-title ${win ? 'win' : 'fail'}`;
     byId('end-body').textContent = copy.body;
     byId('end-note').textContent = win
-      ? (info.reason === 'target' ? `target ${hud.money(500)} reached · ${info.skipped ? hud.money(info.skipped) + ' skipped' : 'nothing skipped'}` : `core bug · ${info.integrity}% integrity left`)
+      ? (info.reason === 'target' ? `target ${hud.money(BOUNTY_TARGET)} reached · ${info.skipped ? hud.money(info.skipped) + ' skipped' : 'nothing skipped'}` : `core bug · ${info.integrity}% integrity left`)
       : `integrity ${info.integrity}% · ${info.bugsFound}/${info.bugsTotal} bugs claimed · ${info.skippedBugs ?? 0} skipped`;
     byId('end-bounty').textContent = hud.money(info.bounty);
     byId('end-bugs').textContent = `${info.bugsFound}/${info.bugsTotal}`;
