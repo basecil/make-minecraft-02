@@ -56,3 +56,48 @@ Deviations / notes:
 - Submission is NOT done (per instruction). Kit check flags the submission-time
   wallet-link gate (repo_owner) and the missing sealed recording, both out of
   scope for this build session.
+
+FIX SESSION R2 (2026-11-28, same repo/session, no submission)
+Three blockers from the 3-brain review, each verified against the real game
+code, plus the cheap polish pass:
+
+- Scan no longer marks the CRITICAL column: scanColumns() returns plain
+  {x,z} columns and drawScanBeams() paints every beam the same green. The
+  magenta BUG mark and the depth-tested critical glow stay.
+- Difficulty: COLLAPSE_THRESHOLDS first value 82 -> 90, SCAN_RADIUS 10 -> 6,
+  collapseRim bandWidth 1.0 + collapses*0.25 and maxBlocks 200 so a
+  critical-skipped failure is reachable through normal mining.
+- Contract target 500 -> 250 (BOUNTY_TARGET); every hardcoded $500 in the HUD,
+  hunter board, end card, README and feature list now reads $250, and the end
+  card takes the number from BOUNTY_TARGET.
+- claimBounty() now spends integrity through spendIntegrity(1), so a claim can
+  trigger a peel and a collapse that skips the CRITICAL fails the run instead
+  of being overwritten by a win.
+- Scan pips: available charges are lit and spent ones dim (the CSS was
+  backwards); claim flash keys on the bug id instead of the dollar amount;
+  score no longer pays +10 per collapse; feature-list wording loses the banned
+  gravity/sky/fall vocabulary without changing meaning.
+
+New 30-seed headless balance simulation (tools verify/sim-30seed.mjs, imports
+the real Game class, renderer/hud/audio null, drives real mineBlock):
+  straight dig to CRITICAL   30/30 cross a collapse, 30/30 win, average 89%
+                             integrity left (critical depth 9-11)
+  scan-guided greedy dig     30/30 cross, 29/30 win (24 critical, 5 target),
+                             average 50% integrity on wins
+  shaft tunnel benchmark     30/30 win, average 94% integrity (free shaft
+                             descent + a core-directed tunnel; a blind tunnel
+                             without the perfect lead only finds it 8/30)
+  blind greedy surface mine  30/30 critical-skipped at collapses 7-9
+  $250 target                winnable by real-cost play (5/30 scan runs close
+                             the contract on the target before the core)
+
+Check suite rewritten so balance tests pay real integrity: 13/15/16/17/24/26
+no longer set collapses=200, call collapseRim() or skipBug() directly, and no
+longer open bugs with free island.mine(); they mine real blocks and retry
+across seeds. Check 16 proves both win branches by real cost, check 21 proves
+the cover scan is green-only with no magenta column (magenta BUG mark stays in
+the play scene), check 12 uses the 90 threshold. All 35 checks pass.
+Screenshots recaptured; cover now shows green-only beams, BOUNTY $135,
+contract $250, BUGS 4/12, INTEGRITY 62%, 2/3 lit scan pips.
+
+Submission is still NOT done (per instruction). Recording 01a221e5 stays sealed.

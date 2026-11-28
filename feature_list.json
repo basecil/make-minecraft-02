@@ -242,7 +242,7 @@
   "steps": [
    "?shot=title stages the title screen with logo",
    "?shot=play stages a real mine + bug find with HUD and hunter board",
-   "?shot=scan stages a scan reveal (highlighted columns, all green beams, no magenta column)",
+   "?shot=scan stages a scan reveal (highlighted columns, all green beams, no magenta column; the magenta BUG mark stays a play-scene element)",
    "?shot=collapse stages a rim collapse with a skipped bug on the board",
    "4 screenshots exist, first by name is the cover, each <=256 KiB, long side <=1280, short side >=480",
    "Cover shows the twist (scan + bounty HUD) readable at a glance when shrunk",
@@ -296,7 +296,7 @@
   "passes": true,
   "steps": [
    "Greedy blind digging reaches integrity 0 before the CRITICAL bug in a test run",
-   "CRITICAL skipped is reachable by collapsing the core column (verified in a staged run)",
+   "CRITICAL skipped is reachable by normal blind play (verified by real mining across seeds)",
    "Each fail state shows its own fail screen copy naming the cause"
   ]
  },
